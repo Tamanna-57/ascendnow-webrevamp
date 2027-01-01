@@ -36,78 +36,265 @@
     $$('[data-count]', b).forEach(el => { el.textContent = '0' + el.dataset.suffix; });
   });
   const track = $('.track'), unis = $('.unis');
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) unis.classList.add('in');
-  }, { threshold: 0.5 }).observe(track);
+  const marks = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { rootMargin: '0px 0px -22% 0px' });
+  $$('mark').forEach(m => marks.observe(m));
 
-  /* How We Work: a path measured from the cards themselves, so it fits any layout. */
-  const path = $('.path'), svg = $('svg', path), base = $('.base', svg), draw = $('.draw', svg), steps = $$('.step', path);
-  let total = 0, stops = [], drawn = 0;
-  function layout() {
-    const c = steps.map(s => ({ x: s.offsetLeft + s.offsetWidth / 2, y: s.offsetTop + s.offsetHeight / 2, t: s.offsetTop, l: s.offsetLeft, b: s.offsetTop + s.offsetHeight }));
-    const pts = [[c[0].x, c[0].y]], at = [0];
-    for (let i = 1; i < c.length; i++) {
-      const a = c[i - 1], b = c[i];
-      if (a.t !== b.t) { const m = (a.b + b.t) / 2; pts.push([a.x, m], [b.x, m]); }
-      pts.push([b.x, b.y]); at.push(pts.length - 1);
+  /* Inline styles written by motion are remembered, so switching motion off removes them all. */
+  const touched = new Map();
+  const put = (el, prop, val) => {
+    let m = touched.get(el); if (!m) touched.set(el, m = {});
+    if (m[prop] !== val) { m[prop] = val; el.style.setProperty(prop, val); }
+  };
+  const wipe = () => { touched.forEach((m, el) => Object.keys(m).forEach(k => el.style.removeProperty(k))); touched.clear(); };
+  const mix = (a, b, t) => a + (b - a) * t;
+  const span = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
+  const soft = t => t * t * (3 - 2 * t);
+  const out = t => 1 - Math.pow(1 - t, 3);
+  const phone = matchMedia('(max-width:860px)');
+  const pinned = () => root.classList.contains('pinned');
+
+  /* How We Work. Unpinned it is a grid joined by a line; pinned it is a climb. */
+  const how = $('.how'), path = $('.path'), svg = $('svg', path), base = $('.base', svg), draw = $('.draw', svg), tip = $('.tip', svg), steps = $$('.step', path), drift = $$('.drift i'), howText = $('.how .wrap>p');
+  let total = 0, nodes = [], acc = [];
+  /* Pinned, each stretch is its own path, so a frame redraws one stretch and not the whole climb. */
+  const legs = steps.map(() => { const l = draw.cloneNode(); svg.insertBefore(l, tip); return l; });
+  function layoutPath() {
+    nodes = steps.map(s => ({ x: s.offsetLeft + s.offsetWidth / 2, y: s.offsetTop + s.offsetHeight / 2, t: s.offsetTop, b: s.offsetTop + s.offsetHeight }));
+    const c = nodes; let d;
+    if (pinned()) {
+      const lead = phone.matches ? 260 : 620;
+      d = `M${c[0].x - lead} ${c[0].y + 130}C${c[0].x - lead / 2} ${c[0].y + 130} ${c[0].x - lead / 2} ${c[0].y} ${c[0].x} ${c[0].y}`;
+      legs[0].setAttribute('d', d); acc = [legs[0].getTotalLength()];
+      for (let i = 1; i < c.length; i++) {
+        const m = (c[i].x - c[i - 1].x) * 0.62;
+        const bend = `C${c[i - 1].x + m} ${c[i - 1].y} ${c[i].x - m} ${c[i].y} ${c[i].x} ${c[i].y}`;
+        d += bend;
+        legs[i].setAttribute('d', `M${c[i - 1].x} ${c[i - 1].y}${bend}`); acc.push(acc[i - 1] + legs[i].getTotalLength());
+      }
+      draw.removeAttribute('d');
+    } else {
+      legs.forEach(l => l.removeAttribute('d'));
+      d = `M${c[0].x} ${c[0].y}`;
+      for (let i = 1; i < c.length; i++) {
+        const a = c[i - 1], b = c[i];
+        if (a.t !== b.t) { const m = (a.b + b.t) / 2; d += `L${a.x} ${m}L${b.x} ${m}`; }
+        d += `L${b.x} ${b.y}`;
+      }
+      draw.setAttribute('d', d);
     }
-    let len = 0; const acc = [0];
-    for (let i = 1; i < pts.length; i++) { len += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]); acc.push(len); }
-    const d = 'M' + pts.map(p => p.join(' ')).join('L');
-    base.setAttribute('d', d); draw.setAttribute('d', d);
-    total = len; draw.style.strokeDasharray = len;
-    if (!moving()) drawn = total;
-    /* A step lights up when the line reaches its edge, not its centre. */
-    stops = at.map((k, i) => i === 0 ? 1 : acc[k] - (c[i].t === c[i - 1].t ? steps[i].offsetWidth : steps[i].offsetHeight) / 2);
-  }
-  function paintPath() {
-    draw.style.strokeDashoffset = total - drawn;
-    let now = -1;
-    steps.forEach((s, i) => { const on = drawn >= stops[i]; s.classList.toggle('done', on); if (on) now = i; });
-    steps.forEach((s, i) => s.classList.toggle('now', moving() && i === now && !s.classList.contains('cta')));
+    base.setAttribute('d', d);
+    total = acc.at(-1);
   }
 
-  /* Scroll-linked pieces share one frame loop that sleeps when nothing changes. */
-  const climbers = $$('.climb'), hero = $('.hero'), adv = $('.advisor'), advArrow = $('.adv-arrow'), top = $('.top');
-  let raf = 0;
+  /* Words in the family quotes darken as they are read down the page. */
+  const quotes = $$('.quote blockquote').map(q => {
+    const words = q.textContent.split(/\s+/);
+    q.textContent = '';
+    return { q, words: words.map((w, i) => { const s = document.createElement('span'); s.textContent = w; q.append(s, i < words.length - 1 ? ' ' : ''); return s; }) };
+  });
+
+  const open = $('.open'), hero = $('.hero'), heroText = $('.hero-t'), art = $('.art'), climbers = $$('.climb'), portal = $('.portal'), pImg = $('image', portal), pNavy = $('path', portal);
+  const stats = $('.stats'), rolls = $$('.stats li').map(li => ({ num: $('b', li), cap: $('.n-cap', li), bars: $$('.gap i', li) }));
+  const svcs = $$('.svc'), svcBox = $('.services .three'), cases = $$('.case'), video = $('.video'), shine = $$('.shine>div'), shineBox = $('.shine');
+  const adv = $('.advisor'), advArrow = $('.adv-arrow'), form0 = $('#form'), top = $('.top'), bar = $('.progress'), pCard = $('.p-card'), pArrows = $('.p-arrows'), belt0 = $('.belt-v');
+  let artBox = null, grow = 1;
+  function layout() {
+    if (pinned() && !phone.matches) {
+      const s = $('.stage').getBoundingClientRect(), a = art.getBoundingClientRect();
+      /* The drawing keeps its ratio inside the element, so measure the drawn area. */
+      const k = Math.min(a.width / 710, a.height / 600), w = 710 * k, h = 600 * k;
+      artBox = { x: a.left - s.left + (a.width - w) / 2, y: a.top - s.top + (a.height - h) / 2, w, h, k };
+      Object.assign(portal.style, { left: artBox.x + 'px', top: artBox.y + 'px', width: w + 'px', height: h + 'px' });
+      grow = Math.max(s.width / 2 / (122 * k), s.height / 2 / (205 * k)) * 1.12;
+    }
+    layoutPath();
+  }
+
+  /* One frame loop for everything linked to scroll. Values ease towards the scroll
+     position, and the loop stops as soon as nothing is moving. */
+  const eased = {};
+  let raf = 0, busy = false, mx = 0, my = 0, lastY = scrollY;
+  const wake = () => { raf ||= requestAnimationFrame(frame); };
+  const ease = (key, goal, k = 0.16) => {
+    const was = eased[key] ?? goal, next = Math.abs(goal - was) < 0.0006 ? goal : was + (goal - was) * k;
+    if (next !== goal) busy = true;
+    return (eased[key] = next);
+  };
   function frame() {
-    raf = 0;
-    const vh = innerHeight, y = scrollY;
+    raf = 0; busy = false;
+    const vh = innerHeight, vw = innerWidth, y = scrollY;
     top.classList.toggle('slim', y > 40);
     if (!moving()) return;
-    const h = clamp(y / (hero.offsetHeight || 1), 0, 1);
-    if (h < 1) climbers.forEach(g => { g.style.transform = `translateY(${-g.dataset.climb * h}px)`; });
-    const a = adv.getBoundingClientRect();
-    if (a.top < vh && a.bottom > 0) advArrow.style.transform = `translate(${(a.bottom - vh) * -0.05}px, ${clamp(a.bottom - vh, -400, 1200) * 0.14}px)`;
-    const r = path.getBoundingClientRect();
-    const goal = clamp((vh * 0.78 - r.top) / (r.height + vh * 0.16), 0, 1) * total;
-    drawn += (goal - drawn) * 0.16;
-    if (Math.abs(goal - drawn) < 0.5) drawn = goal; else wake();
-    paintPath();
-  }
-  const wake = () => { raf ||= requestAnimationFrame(frame); };
-  addEventListener('scroll', wake, { passive: true });
-  new ResizeObserver(() => { layout(); paintPath(); wake(); }).observe(path);
+    const near = el => { const r = el.getBoundingClientRect(); return r.bottom > -200 && r.top < vh + 200 ? r : null; };
+    /* Read every position first, then write. */
+    const R = { open: near(open), stats: near(stats), svc: near(svcBox), how: near(how), video: near(video), shine: near(shineBox), adv: near(adv), card: near(pCard) };
+    const Q = quotes.map(o => near(o.q)), K = cases.map(near), stageTop = R.open && hero.offsetHeight;
+    const max = root.scrollHeight - vh;
+    put(bar, 'transform', `scaleX(${(y / max).toFixed(4)})`);
 
-  /* University picker and rail. */
-  const cards = $$('.uni'), chips = $$('.chip'), say = $('#uni-say');
-  const ease = () => (moving() ? 'smooth' : 'auto');
-  const slide = x => track.scrollTo({ left: x, behavior: ease() });
-  chips.forEach((chip, i) => chip.addEventListener('click', () => {
-    const card = cards[i];
+    if (R.open && pinned()) {
+      const wide = !phone.matches;
+      const at = wide ? -R.open.top : -(R.open.top + stageTop);
+      const z = wide ? ease('zoom', span(at, vh * 0.04, vh * 1.02), 0.2) : 1;
+      const raw = ease('roll', wide ? span(at, vh * 1.18, vh * 3.1) * 4 : span(at, vh * 0.1, vh * 2.1) * 4, 0.14);
+      const rk = Math.min(3, Math.floor(raw)), pos = rk + soft(span(raw - rk, 0.22, 0.78));
+      if (wide && artBox) {
+        const e = soft(z), s = Math.pow(grow, e), cx = artBox.x + artBox.w * 0.5254, cy = artBox.y + artBox.h * 0.5667;
+        put(heroText, 'transform', `translate3d(${-170 * e}px,0,0)`); put(heroText, 'opacity', (1 - span(z, 0.08, 0.42)).toFixed(3));
+        put(portal, 'visibility', z > 0.005 && z < 1 ? 'visible' : 'hidden');
+        put(portal, 'transform', `translate3d(${(vw / 2 - cx) * out(z)}px,${(vh / 2 - cy) * out(z)}px,0) scale(${s})`);
+        put(pNavy, 'opacity', span(z, 0.12, 0.5).toFixed(3)); put(pImg, 'visibility', z > 0.5 ? 'hidden' : 'visible');
+        put(stats, 'visibility', z > 0.76 ? 'visible' : 'hidden');
+        put(stats, 'background', z === 1 ? 'var(--navy)' : 'transparent');
+        const px = ease('mx', mx, 0.08), py = ease('my', my, 0.08);
+        climbers.forEach((g, i) => {
+          const dir = i === 0 ? -1 : i === 2 ? 1 : 0;
+          put(g, 'transform', `translate(${(px * g.dataset.depth + dir * 260 * e).toFixed(2)}px,${(py * g.dataset.depth * 0.6 + (i === 1 ? 0 : 320 * e)).toFixed(2)}px)`);
+          put(g, 'opacity', i === 1 && z > 0.005 ? '0' : (1 - span(z, 0.15, 0.55)).toFixed(3));
+        });
+      }
+      const near0 = wide ? 1 : ease('door', span(vh - R.stats?.top, vh * 0.05, vh * 0.92), 0.3);
+      if (!wide) {
+        /* On phones the numbers arrive inside a rising arrow that widens into the page. */
+        const t = soft(near0), body = mix(17, 50, t), head = mix(34, 62, t), neck = mix(24, 0, t);
+        put(stats, 'clip-path', near0 === 1 ? 'none' : `polygon(50% 0,${50 + head}% ${neck}%,${50 + body}% ${neck}%,${50 + body}% 100%,${50 - body}% 100%,${50 - body}% ${neck}%,${50 - head}% ${neck}%)`);
+      }
+      const show = wide ? span(z, 0.78, 0.95) : span(near0, 0.7, 1), gap = wide ? Math.min(vw * 0.15, vh * 0.3) : vw * 0.27;
+      rolls.forEach((o, i) => {
+        const d = i - pos, n = Math.abs(d), f = soft(clamp(1 - n, 0, 1));
+        put(o.num, 'transform', `translate3d(0,calc(-50% + ${(d * gap + (1 - show) * 90).toFixed(1)}px),0) scale(${(0.72 + 0.28 * f).toFixed(3)})`);
+        put(o.num, 'transform-origin', wide ? '100% 50%' : '0 50%');
+        put(o.num, 'opacity', (show * (wide ? 0.13 + 0.87 * f - Math.max(0, n - 1) * 0.05 : f)).toFixed(3));
+        const c = clamp(1 - n * 2.4, 0, 1);
+        put(o.cap, 'opacity', (show * c).toFixed(3)); put(o.cap, 'transform', `translate3d(0,calc(${wide ? '-50%' : '0px'} + ${(d * 90).toFixed(1)}px),0)`);
+        o.bars.forEach((b, k) => put(b, 'transform', `scaleX(calc(var(${k ? '--g' : '--o'})*${out(span(f, k ? 0.1 : 0.45, k ? 0.6 : 1)).toFixed(3)}))`));
+      });
+    }
+
+    /* Service cards are dealt from one pile. On phones they swing in from alternate sides. */
+    if (phone.matches) svcs.forEach((c, i) => {
+      const r = near(c); if (!r) return;
+      const t = out(ease('svc' + i, span(vh - (r.top - 0), 0, vh * 0.45)));
+      put(c, 'transform', `translate3d(0,${(70 * (1 - t)).toFixed(1)}px,0) rotate(${((i % 2 ? 7 : -7) * (1 - t)).toFixed(2)}deg)`);
+    });
+    else if (R.svc) {
+      const t = soft(ease('svc', span(vh - R.svc.top, vh * 0.06, vh * 0.66))), w = svcs[0].offsetWidth + 30;
+      svcs.forEach((c, i) => {
+        put(c, 'z-index', i === 1 ? '2' : '1');
+        put(c, 'transform', `translate3d(${((1 - i) * w * (1 - t)).toFixed(1)}px,${((i === 1 ? 60 : 110) * (1 - t)).toFixed(1)}px,0) rotate(${((i - 1) * 11 * (1 - t)).toFixed(2)}deg)`);
+      });
+    }
+
+    if (R.how) {
+      if (pinned()) {
+        const q = ease('how', span(-R.how.top, vh * 0.05, R.how.height - vh * 1.12) * 5, 0.13);
+        const k = Math.min(4, Math.floor(q)), f = soft(span(q - k, 0.12, 0.88));
+        const enter = span(vh - R.how.top, vh * 0.35, vh);
+        const len = q === 0 ? acc[0] * enter : mix(acc[k], acc[k + 1], f);
+        const cx = mix(nodes[k].x, nodes[k + 1].x, f), cy = mix(nodes[k].y, nodes[k + 1].y, f);
+        const fx = vw * (phone.matches ? 0.5 : 0.56), fy = vh * (phone.matches ? 0.66 : 0.6);
+        put(path, 'transform', `translate3d(${(fx - cx).toFixed(1)}px,${(fy - cy).toFixed(1)}px,0)`);
+        legs.forEach((l, i) => {
+          const from = i ? acc[i - 1] : 0, size = acc[i] - from, t = clamp(len - from, 0, size);
+          put(l, 'visibility', t > 0 ? 'visible' : 'hidden'); put(l, 'stroke-dasharray', `${size} ${size}`); put(l, 'stroke-dashoffset', (size - t).toFixed(1));
+        });
+        const leg = Math.max(0, acc.findIndex(v => len <= v + 0.01)), at = len - (leg ? acc[leg - 1] : 0), ahead = at < 6;
+        const a = legs[leg].getPointAtLength(at), c2 = legs[leg].getPointAtLength(ahead ? at + 6 : at - 6), b = ahead ? { x: 2 * a.x - c2.x, y: 2 * a.y - c2.y } : c2;
+        tip.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(a.y - b.y, a.x - b.x) * 57.2958 + 90})`);
+        if (phone.matches) put(howText, 'opacity', (1 - span(q, 0.1, 0.45)).toFixed(3));
+        const on = Math.round(mix(k, k + 1, f));
+        steps.forEach((s, i) => { s.classList.toggle('done', i < on); s.classList.toggle('now', i === on); });
+        drift.forEach((g, i) => put(g, 'transform', `translate3d(0,${(-q * vh * [0.13, 0.26, 0.2][i]).toFixed(1)}px,0)`));
+      }
+    }
+
+    quotes.forEach((o, i) => {
+      if (!Q[i]) return;
+      const t = ease('q' + i, span(vh * 0.94 - Q[i].top - (phone.matches ? 0 : i * vh * 0.05), 0, vh * 0.5)) * (o.words.length + 8);
+      o.words.forEach((w, n) => put(w, 'opacity', (0.16 + 0.84 * span(t, n, n + 8)).toFixed(2)));
+    });
+
+    /* Each finished case study settles back as the next one covers it. */
+    if (pinned()) cases.forEach((c, i) => {
+      const next = K[i + 1]; if (!K[i] && !next) return;
+      const t = next ? span(vh * 0.95 - next.top, 0, vh * 0.75) : 0;
+      put(c, 'scale', (1 - 0.06 * t).toFixed(4));
+    });
+
+    if (R.video) { const t = soft(ease('video', span(vh - R.video.top, 0, vh * 0.62))); put(video, 'transform', `perspective(1200px) translate3d(0,${(90 * (1 - t)).toFixed(1)}px,0) rotateX(${(24 * (1 - t)).toFixed(2)}deg) scale(${mix(0.72, 1, t).toFixed(3)})`); }
+    if (R.shine) shine.forEach((c, i) => { const t = out(ease('sh' + i, span(vh - R.shine.top, vh * (0.02 + i * 0.09), vh * (0.34 + i * 0.09)))); put(c, 'transform', `translate3d(0,${(130 * (1 - t)).toFixed(1)}px,0)`); put(c, 'opacity', t.toFixed(3)); });
+    if (R.card) {
+      const t = soft(ease('card', span(vh - R.card.top, 0, vh * 0.55)));
+      put(pCard, 'transform', `translate3d(0,${(80 * (1 - t)).toFixed(1)}px,0) scale(${mix(0.86, 1, t).toFixed(3)})`);
+      put(pArrows, 'transform', `translate3d(${(260 * (1 - t)).toFixed(1)}px,${(260 * (1 - t)).toFixed(1)}px,0) scale(${mix(1.5, 1, t).toFixed(3)})`);
+      put(belt0, 'transform', `translate3d(${(ease('belt', clamp((y - lastY) * -1.4, -90, 90), 0.1)).toFixed(1)}px,0,0)`);
+    }
+    if (R.adv) {
+      const t = ease('adv', span(vh - R.adv.top, 0, vh * 1.25)), f = out(span(t, 0.1, 0.62));
+      put(advArrow, 'transform', `translate3d(${(520 * (1 - soft(t))).toFixed(1)}px,${(520 * (1 - soft(t))).toFixed(1)}px,0)`);
+      put(form0, 'transform', `translate3d(0,${(150 * (1 - f)).toFixed(1)}px,0) rotate(${(3 * (1 - f)).toFixed(2)}deg)`);
+    }
+    lastY = y;
+    if (busy) wake();
+  }
+  addEventListener('scroll', wake, { passive: true });
+  hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; wake(); } });
+  /* The last step holds a link, so keyboard focus must bring it into view. */
+  $('.cta .btn').addEventListener('focus', e => { if (pinned() && e.target.matches(':focus-visible')) scrollTo({ top: how.offsetTop + how.offsetHeight - innerHeight * 1.05, behavior: 'instant' }); });
+
+  /* University picker: plays by itself until someone takes over. */
+  const cards = $$('.uni'), chips = $$('.chip'), say = $('#uni-say'), auto = $('.auto');
+  const glide = () => (moving() ? 'smooth' : 'auto');
+  let chosen = -1, userPaused = false;
+  function choose(i, byUser) {
+    const card = cards[i], chip = chips[i], strip = chip.closest('ul');
+    chosen = i;
     chips.forEach(c => c.setAttribute('aria-pressed', c === chip));
     cards.forEach(c => c.classList.toggle('pick', c === card));
-    slide(card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2);
-    const strip = chip.closest('ul');
-    strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: ease() });
-    const [n, o] = $$('.rate b', card).map(b => b.textContent);
-    say.textContent = `${$('h3', card).textContent}: acceptance rate ${n} nationally, ${o} for Ascend Now students.`;
-    if (moving()) { unis.classList.add('in'); card.classList.add('reset'); card.style.setProperty('--d', '.2s'); void card.offsetWidth; card.classList.remove('reset'); }
-  }));
-  $('.prev').addEventListener('click', () => slide(track.scrollLeft - 640));
-  $('.next').addEventListener('click', () => slide(track.scrollLeft + 640));
-  const ends = () => { $('.prev').style.visibility = track.scrollLeft < 8 ? 'hidden' : ''; $('.next').style.visibility = track.scrollLeft > track.scrollWidth - track.clientWidth - 8 ? 'hidden' : ''; };
-  track.addEventListener('scroll', ends, { passive: true }); ends();
+    track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2, behavior: glide() });
+    strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: glide() });
+    if (byUser) {
+      const [n, o] = $$('.up b', card).map(b => b.textContent);
+      say.textContent = `${$('h3', card).textContent}: acceptance rate ${n} nationally, ${o} for Ascend Now students.`;
+      setAuto(false);
+    }
+    if (moving()) { card.classList.add('reset'); void card.offsetWidth; card.classList.remove('reset'); }
+  }
+  function setAuto(on) {
+    userPaused = !on;
+    unis.classList.toggle('playing', on);
+    auto.textContent = on ? 'Pause' : 'Play';
+    auto.setAttribute('aria-label', on ? 'Pause the university slideshow' : 'Play the university slideshow');
+  }
+  auto.removeAttribute('aria-pressed');
+  auto.addEventListener('click', () => setAuto(userPaused));
+  chips.forEach((c, i) => {
+    c.addEventListener('click', () => choose(i, true));
+    c.addEventListener('animationend', () => { if (!userPaused) choose((i + 1) % cards.length); });
+  });
+  $('.prev').addEventListener('click', () => choose(Math.max(0, chosen - 1), true));
+  $('.next').addEventListener('click', () => choose(Math.min(cards.length - 1, chosen + 1), true));
+  const rail = $('.rail');
+  const hold = on => () => unis.classList.toggle('hold', on);
+  rail.addEventListener('pointerenter', hold(true)); rail.addEventListener('pointerleave', hold(false));
+  track.addEventListener('pointerdown', () => { if (!userPaused) setAuto(false); });
+  track.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) setAuto(false); }, { passive: true });
+  let seen = false;
+  new IntersectionObserver(([e]) => {
+    unis.classList.toggle('in', e.isIntersecting || !moving());
+    if (e.isIntersecting && !seen) { seen = true; choose(Math.max(2, chosen)); }
+  }, { threshold: 0.35 }).observe(track);
+  /* The centre card comes forward and its neighbours turn away. */
+  function fan() {
+    if (!moving()) return;
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    cards.forEach(c => {
+      const d = clamp((c.offsetLeft + c.offsetWidth / 2 - mid) / 320, -2.5, 2.5), n = Math.min(1, Math.abs(d));
+      put(c, 'transform', `rotateY(${(clamp(d, -1, 1) * -24).toFixed(2)}deg) scale(${(1.08 - 0.2 * n).toFixed(3)})`);
+      put(c, 'z-index', String(10 - Math.round(Math.abs(d) * 3)));
+    });
+  }
+  track.addEventListener('scroll', fan, { passive: true });
 
   /* Menus. */
   const menus = $$('.menu'), nav = $('#nav'), burger = $('.burger'), wide = matchMedia('(min-width:1081px) and (hover:hover)');
@@ -131,7 +318,7 @@
   document.addEventListener('click', e => { if (!e.target.closest('.menu')) shut(); });
 
   /* Partner logos. */
-  const belt = $('.belt'), pause = $('.pause');
+  const belt = $('.belt'), pause = $('.partners .pause');
   let held = false;
   const still = on => belt.classList.toggle('still', on);
   pause.addEventListener('click', () => { held = !held; still(held); pause.setAttribute('aria-pressed', held); });
@@ -151,26 +338,47 @@
 
   /* Prototype review controls. */
   const toggle = $('#motion');
+  function fit() {
+    /* Pinned scenes need room; very short windows get the normal page. */
+    root.classList.toggle('pinned', moving() && innerHeight >= 600);
+    layout(); fan(); wake();
+  }
   function show(on) {
     root.classList.toggle('motion', on);
     toggle.setAttribute('aria-pressed', on);
     toggle.textContent = on ? 'Motion on' : 'Motion off';
-    if (on) { drawn = 0; arm(); unis.classList.toggle('in', false); inView(); }
+    wipe(); tip.removeAttribute('transform');
+    if (on) { arm(); setAuto(!userPaused); }
     else {
-      io.disconnect();
-      climbers.forEach(g => { g.style.transform = ''; }); advArrow.style.transform = '';
+      io.disconnect(); unis.classList.add('in');
+      steps.forEach(s => s.classList.remove('now', 'done'));
+      cards.forEach(c => c.classList.remove('pick')); chips.forEach(c => c.setAttribute('aria-pressed', false)); seen = false;
       counters.forEach((c, el) => { cancelAnimationFrame(c.raf); el.textContent = c.text; });
-      drawn = total; paintPath();
     }
-    wake();
+    fit();
+    if (!on) requestAnimationFrame(() => track.scrollTo({ left: 0, behavior: 'instant' }));
   }
-  const inView = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-    const r = track.getBoundingClientRect();
-    if (r.top < innerHeight * 0.7 && r.bottom > innerHeight * 0.3) unis.classList.add('in');
-  }));
-  toggle.addEventListener('click', () => show(!moving()));
-  $('#replay').addEventListener('click', () => { io.disconnect(); show(true); });
+  toggle.addEventListener('click', () => {
+    /* Scenes change the page height, so keep the section being viewed in place. */
+    const secs = $$('main section, footer'), now = secs.filter(s => s.getBoundingClientRect().top < innerHeight / 2).pop();
+    show(!moving());
+    if (now && now !== hero) now.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+  $('#replay').addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: 'instant' });
+    for (const k in eased) delete eased[k];
+    $$('mark').forEach(m => { m.classList.remove('in'); marks.unobserve(m); marks.observe(m); });
+    root.classList.remove('motion'); void root.offsetWidth;
+    show(true);
+  });
+  let w0 = innerWidth, h0 = innerHeight;
+  addEventListener('resize', () => {
+    /* Phone address bars change the height while scrolling; ignore that. */
+    if (innerWidth === w0 && phone.matches && Math.abs(innerHeight - h0) < 160) return;
+    w0 = innerWidth; h0 = innerHeight; wipe(); fit();
+  });
+  document.fonts?.ready.then(() => { layout(); wake(); });
 
-  layout();
   show(moving());
+  if (moving()) layout();
 })();
