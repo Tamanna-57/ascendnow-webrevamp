@@ -16,7 +16,12 @@ python3 -m http.server 8000
 | `js/main.js` | Scroll triggers, How We Work path, university picker, menus, form check |
 | `assets/` | Logos, photos, icons and Poppins, copied from the live site |
 
-**How motion works.** The page is complete without motion. Starting positions apply only while `<html>` has the `motion` class, which is not added when a visitor asks for reduced motion.
+**How motion works.** The page is complete without motion. Two classes on `<html>` switch it on:
+
+- `motion`: entrances, the university slideshow and scroll-linked moves. Not added when a visitor asks for reduced motion.
+- `pinned`: the full-screen scenes (opening, How We Work, case studies). Only added with `motion`, in windows at least 600px tall.
+
+All scroll-linked movement runs in one `frame()` function in `js/main.js`, which stops when nothing is moving.
 
 **Before launch**
 
