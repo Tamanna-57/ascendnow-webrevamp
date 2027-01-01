@@ -328,5 +328,5 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
   .logo img{width:116px}.top .btn{padding-inline:14px}
   .why .ticks{grid-template-columns:1fr}
   form{padding:28px 20px}
-  .review span{display:none}.review{padding-left:6px}
+  .review{right:16px;padding-left:12px;font-size:12px}.review span{flex:1;line-height:1.3}.review button{white-space:nowrap}
 }
