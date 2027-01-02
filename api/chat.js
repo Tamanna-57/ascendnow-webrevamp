@@ -60,7 +60,7 @@ async function gemini(messages, list) {
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: rules() }] }, contents,
     /* Thinking counts towards the limit, so this leaves room for it. */
-    generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'low' } },
+    generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: 'LOW' } },
   });
   const until = Date.now() + 20000;
   for (const model of MODELS) {
