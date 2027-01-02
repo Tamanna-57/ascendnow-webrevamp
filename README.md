@@ -13,12 +13,23 @@ python3 -m http.server 8000
 |---|---|
 | `index.html` | Page content |
 | `css/style.css` | Design tokens, layout and transitions |
-| `js/main.js` | Scroll triggers, opening scene, university picker, menus, form check |
+| `js/main.js` | Scroll triggers, opening scene, university picker |
+| `js/shell.js` | Top bar menus and form check, used by every page |
+| `site/` | The other 288 pages. Made by `tools/build-pages.py`, so do not edit them by hand |
+| `css/pages.css`, `js/pages.js` | Light motion and hover effects for every page in `site/` |
 | `js/chat.js`, `css/chat.css` | Uppy, the chat helper: mascot, window and behaviour |
 | `js/guide.js` | Uppy's prepared answers and suggested questions |
 | `api/chat.js`, `api/_search.js` | Finds matching website text and asks Gemini to answer from it. Runs on Vercel |
 | `api/_knowledge.json` | Text of about 280 ascendnow.org pages. Made by `tools/build-knowledge.py` |
 | `assets/` | Logos, photos, icons and Poppins, copied from the live site |
+
+**The other pages.** `tools/build-pages.py` copies each page of ascendnow.org with its own text, layout, fonts and colours, leaves out its scripts and trackers, and adds our top bar, Uppy and `js/pages.js`. Photos still load from ascendnow.org. Run it again after changing the top bar, the form or the live site:
+
+```bash
+python3 tools/build-pages.py
+```
+
+Forms on these pages are the landing page's form and send nothing. Blog categories, author pages and quizzes are not copied and open on ascendnow.org.
 
 **How motion works.** The page is complete without motion. Two classes on `<html>` switch it on:
 

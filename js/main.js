@@ -186,38 +186,6 @@
   }
   track.addEventListener('scroll', fan, { passive: true });
 
-  /* Menus. */
-  const menus = $$('.menu'), nav = $('#nav'), burger = $('.burger'), wide = matchMedia('(min-width:1081px) and (hover:hover)');
-  const set = (m, on) => { m.classList.toggle('open', on); $('button', m).setAttribute('aria-expanded', on); };
-  const shut = but => menus.forEach(m => m !== but && set(m, false));
-  const drawer = on => { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); document.body.style.overflow = on ? 'hidden' : ''; };
-  menus.forEach(m => {
-    let byHover = false;
-    $('button', m).addEventListener('click', () => { const on = byHover || !m.classList.contains('open'); byHover = false; shut(m); set(m, on); });
-    m.addEventListener('pointerenter', e => { if (wide.matches && e.pointerType === 'mouse') { byHover = !m.classList.contains('open'); shut(m); set(m, true); } });
-    m.addEventListener('pointerleave', e => { if (wide.matches && e.pointerType === 'mouse') { byHover = false; set(m, false); } });
-    m.addEventListener('focusout', e => { if (wide.matches && e.relatedTarget && !m.contains(e.relatedTarget)) set(m, false); });
-  });
-  burger.addEventListener('click', () => drawer(!nav.classList.contains('open')));
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    const open = $('.menu.open');
-    if (open) { const inside = open.contains(document.activeElement); set(open, false); if (inside) $('button', open).focus(); }
-    else if (nav.classList.contains('open')) { drawer(false); burger.focus(); }
-  });
-  document.addEventListener('click', e => { if (!e.target.closest('.menu')) shut(); });
-
-  /* Form: checks the fields, sends nothing anywhere. */
-  const form = $('#form'), note = $('.form-say');
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const bad = $$('input,select,textarea', form).filter(f => { const no = !f.checkValidity(); f.setAttribute('aria-invalid', no); return no; });
-    note.classList.toggle('bad', !!bad.length);
-    note.textContent = bad.length ? 'Please complete the highlighted fields, and check that the email address is correct.' : 'This is a prototype, so nothing was sent.';
-    if (bad.length) bad[0].focus();
-  });
-  form.addEventListener('input', e => e.target.checkValidity() && $$(`[name="${e.target.name}"]`, form).forEach(f => f.removeAttribute('aria-invalid')));
-
   /* Prototype review controls. */
   const toggle = $('#motion');
   function fit() {
@@ -231,6 +199,7 @@
     root.classList.toggle('motion', on);
     toggle.setAttribute('aria-pressed', on);
     toggle.textContent = on ? 'Motion on' : 'Motion off';
+    try { on ? sessionStorage.removeItem('still') : sessionStorage.setItem('still', 1); } catch { /* private window */ }
     wipe();
     if (on) { arm(); setAuto(!userPaused); }
     else {

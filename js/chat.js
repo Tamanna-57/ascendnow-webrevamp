@@ -51,7 +51,9 @@
   const reveal = node => { log.scrollTop += node.getBoundingClientRect().top - log.getBoundingClientRect().top - 14; };
   const clearAsks = () => log.querySelectorAll('.up-asks,.up-map').forEach(n => n.remove());
   const button = (cls, text, act) => { const b = el('button', cls, text.replace(/'/g, '’')); b.type = 'button'; b.onclick = act; return b; };
-  const pageLink = ([title, url]) => { const a = el('a'); a.href = url; a.append(title.replace(/'/g, '’')); return a; };
+  /* Pages that have a copy in site/ open there, so the visitor stays in the same design. */
+  const here = url => { const m = /^https:\/\/ascendnow\.org\/([^?#]+?)\/?(#.*)?$/.exec(url); return m && /^http/.test(location.protocol) && window.AscendPages?.has(m[1]) ? `/site/${m[1]}/${m[2] || ''}` : url; };
+  const pageLink = ([title, url]) => { const a = el('a'); a.href = here(url); a.append(title.replace(/'/g, '’')); return a; };
 
   /* The guide card. Tapping changes this one card in place, so the chat stays short. */
   const map = guide.map; let at = 'home', past = [];
@@ -103,7 +105,7 @@
   }
   function toAdvisor() {
     const form = document.querySelector('#advisor');
-    if (!form) { location.href = guide.advisor.url; return; }
+    if (!form) { location.href = here(guide.advisor.url); return; }
     show(false, true); form.scrollIntoView();
     const first = form.querySelector('input,select,textarea'); if (first) first.focus({ preventScroll: true });
   }
@@ -112,7 +114,7 @@
     const links = (r.links || []).filter(l => /^https:\/\/ascendnow\.org\//.test(l.url));
     if (links.length) {
       const s = el('div', 'up-see'); s.append(el('b', '', 'Read more'));
-      links.forEach(l => { const a = el('a'); a.href = l.url; a.append(l.title); a.insertAdjacentHTML('beforeend', ARROW); s.append(a); });
+      links.forEach(l => { const a = el('a'); a.href = here(l.url); a.append(l.title); a.insertAdjacentHTML('beforeend', ARROW); s.append(a); });
       m.append(s);
     }
     return add(m);
@@ -148,9 +150,9 @@
     /* A broad question such as "SAT" also opens its card; a narrow one gets the answer alone. */
     const best = guide.match(q)[0], place = best && best.sure && best.t.at, was = at;
     if (place && !from) {
-      const c = card(place), inCard = new Set([...c.querySelectorAll('a')].map(a => a.href));
+      const c = card(place), inCard = new Set([...c.querySelectorAll('a')].map(a => a.getAttribute('href')));
       past = was === place || was === 'home' ? [] : [was];
-      r = { ...r, links: (r.links || []).filter(l => !inCard.has(l.url)) };
+      r = { ...r, links: (r.links || []).filter(l => !inCard.has(here(l.url))) };
       say(r); add(c);
     } else { say(r); asks((r.next || []).filter(n => !talk.some(m => m.text === n)).slice(0, 2)); }
     talk.push({ role: 'uppy', text: r.answer, links: r.links });

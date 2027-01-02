@@ -1,0 +1,115 @@
+/* Light motion and hover for every page in site/. The pages keep their own design; this file
+   only adds to it. Nothing is hidden unless html.motion is set, and nothing waits for a click. */
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.22s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* The live site makes 1rem = 10px and styles bare tags, so the top bar sets its own. */
+html{scroll-padding-top:96px;scroll-behavior:auto}
+html.motion{scroll-behavior:smooth}
+body.brx-body{padding-top:var(--head);overflow-x:clip}
+:where(.top,.review,.an-form,.an-pop) :where(*){box-sizing:border-box}
+.top,.review,.skip,.an-form{font:400 16px/1.5 Poppins,Arial,sans-serif;color:var(--navy)}
+.top :where(ul,li,p,nav),.an-form :where(fieldset,legend,p){margin:0;padding:0;border:0;list-style:none;max-width:none}
+.top ul{margin:0;padding-inline-start:0;list-style:none}.top .sub{padding:12px}
+.top :where(a),.top button,.review button{font-family:inherit;font-size:16px;line-height:1.5;color:inherit;text-decoration:none;cursor:pointer}
+.top .up-find,.top .sub a{font-size:14px}.top .btn.small{font-size:13px;color:var(--navy)}.review button,.review span{font-size:13px}
+.top>.wrap{width:min(100% - 48px,1024px);margin-inline:auto}
+.top .logo img{display:block;max-width:none;height:auto}
+.top :focus-visible,.review :focus-visible,main :focus-visible,footer :focus-visible{outline:3px solid var(--navy);outline-offset:3px;border-radius:4px}
+main:focus{outline:0}
+@media(max-width:1080px){.top .menu>button{font-size:18px}.top .sub a{font-size:16px}.top .up-find{font-size:17px}.top .sub{padding:0 0 12px}}
+#brx-footer>section{padding-bottom:110px!important}
+
+/* Forms and email boxes */
+.an-ask{width:100%;scroll-margin-top:110px}
+.an-form.an-form{max-width:none;padding:0;background:none;border-radius:0;gap:14px 16px}
+.an-form :is(label,legend){width:auto;margin:0;color:var(--navy);line-height:1.5}
+.an-form .ck input{flex:none;margin:0}
+.an-form select{appearance:auto}
+.an-pop{width:min(440px,calc(100% - 32px));margin:auto;padding:30px;border:0;border-radius:16px;color:var(--navy);background:#fff;box-shadow:0 30px 80px -20px rgb(20 30 80/.6)}
+.an-pop::backdrop{background:rgb(20 30 80/.55)}
+.an-pop h2{margin:0 34px 18px 0;font-size:24px;line-height:1.3;color:var(--navy)}
+.an-pop .x{position:absolute;right:16px;top:16px;width:40px;height:40px;border:0;border-radius:50%;background:var(--ice);font-size:22px;line-height:1;color:var(--navy);cursor:pointer}
+.motion .an-pop[open]{animation:an-window .32s var(--out)}
+@keyframes an-window{from{opacity:0;clip-path:inset(12% 12% round 16px)}to{opacity:1;clip-path:inset(0 round 16px)}}
+
+/* Questions: the answer slides open */
+.fr-accordion .fr-accordion__body{display:grid;grid-template-rows:1fr;height:auto;transition:grid-template-rows .32s var(--out),visibility .32s}
+.js .fr-accordion li:not(.an-open) .fr-accordion__body{grid-template-rows:0fr;visibility:hidden}
+.fr-accordion .fr-accordion__content-wrapper{min-height:0;overflow:hidden;transition:padding .32s var(--out)}
+.js .fr-accordion li:not(.an-open) .fr-accordion__content-wrapper{padding-block:0}
+.fr-accordion .fr-accordion__icon{transition:transform .32s var(--out)}
+.fr-accordion .an-open .fr-accordion__icon{transform:rotate(180deg)}
+
+/* Sliders: a row to swipe or move with the arrows. It never moves by itself. */
+.splide{position:relative;visibility:visible!important;max-width:100%}
+.splide__track{overflow:visible}
+.splide__list.splide__list{display:flex;gap:var(--an-gap,24px);height:auto!important;margin:0!important;padding:10px 4px 26px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;list-style:none}
+.splide__list::-webkit-scrollbar{display:none}
+.splide__list>*{flex:none;width:min(var(--an-w,300px),84vw)!important;max-width:none;margin:0!important;scroll-snap-align:start}
+/* Cards run to the edge of the screen, which shows that there are more */
+.splide[data-fr-slider-breakout=true]{width:calc(50% + 50vw);max-width:none;align-self:flex-start}
+.an-arrows{display:flex;justify-content:center;gap:12px;width:100%;margin-top:4px}
+.an-arrows button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:2px solid var(--sky);border-radius:50%;background:#fff;color:var(--navy);cursor:pointer;transition:background-color .2s,translate .16s var(--quick)}
+.an-arrows button:disabled{opacity:.35;cursor:default}
+.an-arrows .back svg{rotate:180deg}
+
+/* Tabs */
+.js .fr-tabs .an-off{display:none!important}
+.motion .fr-tabs .an-show{animation:an-rise .45s var(--out)}
+.fr-tabs__link{cursor:pointer}
+
+/* Small screens: things the live pages squeeze */
+@media(max-width:991px){
+  .fr-tabs .fr-tabs__list.fr-tabs__list{display:flex;flex-wrap:wrap;gap:10px}
+  .fr-tabs .fr-tabs__link.fr-tabs__link{flex:none;width:auto;min-width:0}
+  .fr-tabs .fr-tabs__link .fr-tabs-bravo__tab-inner{width:auto;padding:10px 16px;border-radius:100px!important}
+  .fr-tabs .fr-tabs__link.active .fr-tabs-bravo__tab-inner{background:var(--navy);color:#fff}.fr-tabs .fr-tabs__link.active :is(h3,p){color:#fff!important}
+  .fr-tabs .fr-tabs__link h3{white-space:nowrap}
+  .fr-tabs .fr-tabs__link :is(figure,.fr-tabs-bravo__tab-description){display:none}
+}
+@media(max-width:620px){
+  main table{display:block;max-width:100%;overflow-x:auto}
+  main :is(td,th){min-width:92px;overflow-wrap:normal;word-break:normal;hyphens:none;text-align:left}
+  .services-grid{grid-template-columns:minmax(0,1fr)!important}.services-grid>*{grid-column:auto!important;width:100%!important;min-width:0!important;max-width:100%}
+  .fr-service-stats-inner>.stat-block:only-child{grid-column:1/-1;width:100%}
+}
+
+/* Entrances. Only blocks still below the screen wait, and each plays once. */
+.motion .an-wait{opacity:0}
+.motion .an-go{animation:an-rise .7s var(--out) both;animation-delay:calc(var(--an-i,0)*70ms)}
+.motion .an-go.an-photo{animation-name:an-unroll;animation-duration:.9s}
+@keyframes an-rise{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+@keyframes an-unroll{from{opacity:0;clip-path:inset(14% 14% 14% 14% round 18px);scale:.96}30%{opacity:1}to{opacity:1;clip-path:inset(0);scale:1}}
+/* First section: title, text, button, then the picture. Starts with the page, in CSS alone. */
+.motion .an-hero :is(h1,h1~*){animation:an-rise .7s var(--out) both}
+.motion .an-hero h1~*{animation-delay:.1s}.motion .an-hero h1~*~*{animation-delay:.18s}.motion .an-hero h1~*~*~*{animation-delay:.24s}
+.motion .an-hero figure{animation:an-climb .95s .08s var(--out) both}
+@keyframes an-climb{from{opacity:0;translate:0 56px;scale:.95}to{opacity:1;translate:0 0;scale:1}}
+.an-hero figure img{translate:var(--an-x,0) var(--an-y,0)}
+
+/* Hover and press */
+:is(.bricks-button,.brxe-button,.btn){transition:translate .16s var(--quick),scale .16s var(--quick),box-shadow .2s var(--quick),background-color .2s,color .2s,border-color .2s}
+:is(.bricks-button,.brxe-button):active{scale:.97}
+:is(.bricks-button,.brxe-button) :is(i,svg){transition:translate .2s var(--quick)}
+.an-card{transition:translate .25s var(--quick),box-shadow .25s var(--quick)}
+.an-card img,.an-face img{transition:scale .45s var(--out)}
+main tr{transition:background-color .15s}
+@media(hover:hover) and (pointer:fine){
+  :is(.bricks-button,.brxe-button):hover{translate:0 -2px;box-shadow:0 8px 18px -6px rgb(20 30 80/.4)}
+  :is(.bricks-button,.brxe-button):hover :is(i,svg){translate:4px 0}
+  .an-card:hover{translate:0 -6px;box-shadow:0 18px 34px -16px rgb(20 30 80/.45)}
+  .an-card.an-link:hover :is(h2,h3,h4){text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .an-zoom:hover img{scale:1.05}
+  .an-face:hover img{scale:1.07}
+  .an-arrows button:not(:disabled):hover{background:var(--lime);translate:0 -2px}
+  .fr-accordion .fr-accordion__header:hover{background-color:#cdeffb}
+  main tbody tr:hover{background-color:rgb(0 176 230/.1)}
+  #brx-footer a:hover{text-decoration:underline;text-underline-offset:3px}
+}
+.an-clip{overflow:hidden}
+.an-num{font-variant-numeric:tabular-nums}
+html:not(.motion) :is(.an-card,.an-card img,.an-face img,.bricks-button,.fr-accordion__body,.fr-accordion__content-wrapper,.fr-accordion__icon,.an-hero figure img){transition:none}
+html:not(.motion) .an-hero figure img{translate:none}
+@media print{.motion .an-wait{opacity:1}}
