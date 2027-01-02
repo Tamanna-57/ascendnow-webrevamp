@@ -28,14 +28,12 @@
     io.unobserve(e.target);
     e.target.classList.add('in');
     if (moving()) $$('[data-count]', e.target).forEach(count);
-  }), { threshold: 0.35, rootMargin: '0px 0px -6% 0px' });
-  /* The university section is tall, so it waits for its cards rather than its heading. */
+  }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
   const arm = () => blocks.forEach(b => {
     b.classList.remove('in');
-    if (!b.classList.contains('unis')) io.observe(b);
+    io.observe(b);
     $$('[data-count]', b).forEach(el => { el.textContent = '0' + el.dataset.suffix; });
   });
-  const track = $('.track'), unis = $('.unis');
   const marks = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { rootMargin: '0px 0px -22% 0px' });
   $$('mark').forEach(m => marks.observe(m));
 
@@ -53,50 +51,23 @@
   const phone = matchMedia('(max-width:860px)');
   const pinned = () => root.classList.contains('pinned');
 
-  /* How We Work. Unpinned it is a grid joined by a line; pinned it is a climb. */
-  const how = $('.how'), path = $('.path'), svg = $('svg', path), base = $('.base', svg), draw = $('.draw', svg), tip = $('.tip', svg), steps = $$('.step', path), drift = $$('.drift i'), howText = $('.how .wrap>p');
-  let total = 0, nodes = [], acc = [];
-  /* Pinned, each stretch is its own path, so a frame redraws one stretch and not the whole climb. */
-  const legs = steps.map(() => { const l = draw.cloneNode(); svg.insertBefore(l, tip); return l; });
+  /* How We Work: one line hops from step to step. CSS draws it when the section arrives. */
+  const path = $('.path'), svg = $('svg', path), marksAt = $$('.step-h img', path);
+  $('.draw', svg).setAttribute('pathLength', 1);
   function layoutPath() {
-    nodes = steps.map(s => ({ x: s.offsetLeft + s.offsetWidth / 2, y: s.offsetTop + s.offsetHeight / 2, t: s.offsetTop, b: s.offsetTop + s.offsetHeight }));
-    const c = nodes; let d;
-    if (pinned()) {
-      const lead = phone.matches ? 260 : 620;
-      d = `M${c[0].x - lead} ${c[0].y + 130}C${c[0].x - lead / 2} ${c[0].y + 130} ${c[0].x - lead / 2} ${c[0].y} ${c[0].x} ${c[0].y}`;
-      legs[0].setAttribute('d', d); acc = [legs[0].getTotalLength()];
-      for (let i = 1; i < c.length; i++) {
-        const m = (c[i].x - c[i - 1].x) * 0.62;
-        const bend = `C${c[i - 1].x + m} ${c[i - 1].y} ${c[i].x - m} ${c[i].y} ${c[i].x} ${c[i].y}`;
-        d += bend;
-        legs[i].setAttribute('d', `M${c[i - 1].x} ${c[i - 1].y}${bend}`); acc.push(acc[i - 1] + legs[i].getTotalLength());
-      }
-      draw.removeAttribute('d');
-    } else {
-      legs.forEach(l => l.removeAttribute('d'));
-      d = `M${c[0].x} ${c[0].y}`;
-      for (let i = 1; i < c.length; i++) {
-        const a = c[i - 1], b = c[i];
-        if (a.t !== b.t) { const m = (a.b + b.t) / 2; d += `L${a.x} ${m}L${b.x} ${m}`; }
-        d += `L${b.x} ${b.y}`;
-      }
-      draw.setAttribute('d', d);
-    }
-    base.setAttribute('d', d);
-    total = acc.at(-1);
+    const o = path.getBoundingClientRect(), c = marksAt.map(m => { const r = m.getBoundingClientRect(); return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2 }; });
+    const list = c[0].x === c[1].x;
+    let d = `M${c[0].x} ${c[0].y}`;
+    for (let i = 1; i < c.length; i++) d += list ? `L${c[i].x} ${c[i].y}` : `C${c[i - 1].x + 44} ${c[i - 1].y - 62} ${c[i].x - 84} ${c[i].y - 50} ${c[i].x} ${c[i].y}`;
+    const e = c.at(-1);
+    if (!list) { d += `C${e.x + 36} ${e.y - 54} ${e.x + 80} ${e.y - 50} ${e.x + 122} ${e.y - 92}`; $('.tip', svg).setAttribute('transform', `translate(${e.x + 122} ${e.y - 92}) rotate(45)`); }
+    $('.base', svg).setAttribute('d', d); $('.draw', svg).setAttribute('d', d);
   }
 
-  const open = $('.open'), hero = $('.hero'), heroText = $('.hero-t'), art = $('.art'), climbers = $$('.climb'), portal = $('.portal'), pImg = $('image', portal), pNavy = $('path', portal);
+  const open = $('.opening'), hero = $('.hero'), heroText = $('.hero-t'), art = $('.art'), climbers = $$('.climb'), portal = $('.portal'), pImg = $('image', portal), pNavy = $('path', portal);
   const stats = $('.stats'), stairs = $$('.stairs li');
   let stepTops = [];
-  /* The introduction is a copy of the service cards, so the frames always line up. */
-  const svcs = $$('.svc'), svcStage = $('.svc-stage'), front = document.createElement('div');
-  front.className = 'svc-front'; front.inert = true; front.setAttribute('aria-hidden', 'true');
-  front.append($('.wide', svcStage).cloneNode(true)); $$('ul', front).forEach(u => u.remove()); svcStage.append(front);
-  const fronts = $$('.svc', front);
-  const quotes = $('.quotes'), quotesIn = $('.quotes-stage'), caseBox = $('.cases'), cases = $$('.case'), why = $('.why'), whyIn = $('.why-stage'), video = $('.video'), growBox = $('.grow'), growIn = $('.grow .wide');
-  let from = null;
-  const adv = $('.advisor'), advArrow = $('.adv-arrow'), form0 = $('#form'), top = $('.top'), bar = $('.progress'), pCard = $('.p-card'), pArrows = $('.p-arrows'), belt0 = $('.belt-v');
+  const adv = $('.advisor'), advArrow = $('.adv-arrow'), top = $('.top'), bar = $('.progress');
   let artBox = null, grow = 1;
   function layout() {
     if (pinned() && !phone.matches) {
@@ -107,11 +78,6 @@
       Object.assign(portal.style, { left: artBox.x + 'px', top: artBox.y + 'px', width: w + 'px', height: h + 'px' });
       grow = Math.max(s.width / 2 / (122 * k), s.height / 2 / (205 * k)) * 1.12;
     }
-    fronts.forEach((f, i) => { f.style.height = svcs[i].offsetHeight + 'px'; });
-    if (pinned() && !phone.matches) {
-      const s = whyIn.getBoundingClientRect(), v = video.getBoundingClientRect();
-      from = [v.top - s.top, s.right - v.right, s.bottom - v.bottom, v.left - s.left];
-    }
     stepTops = stairs.map(li => li.offsetTop);
     layoutPath();
   }
@@ -119,7 +85,7 @@
   /* One frame loop for everything linked to scroll. Values ease towards the scroll
      position, and the loop stops as soon as nothing is moving. */
   const eased = {};
-  let raf = 0, busy = false, mx = 0, my = 0, lastY = scrollY;
+  let raf = 0, busy = false, mx = 0, my = 0;
   const wake = () => { raf ||= requestAnimationFrame(frame); };
   const ease = (key, goal, k = 0.16) => {
     const was = eased[key] ?? goal, next = Math.abs(goal - was) < 0.0006 ? goal : was + (goal - was) * k;
@@ -133,7 +99,7 @@
     if (!moving()) return;
     const near = el => { const r = el.getBoundingClientRect(); return r.bottom > -200 && r.top < vh + 200 ? r : null; };
     /* Read every position first, then write. */
-    const R = { open: near(open), stats: near(stats), svc: near(svcStage.parentNode), how: near(how), quotes: near(quotes), cases: near(caseBox), why: near(why), grow: near(growBox), adv: near(adv), card: near(pCard) };
+    const R = { open: near(open), stats: near(stats), adv: near(adv) };
     const stageTop = R.open && hero.offsetHeight;
     const max = root.scrollHeight - vh;
     put(bar, 'transform', `scaleX(${(y / max).toFixed(4)})`);
@@ -141,7 +107,7 @@
     if (R.open && pinned()) {
       const wide = !phone.matches;
       const at = wide ? -R.open.top : -(R.open.top + stageTop);
-      const z = wide ? ease('zoom', span(at, vh * 0.04, vh * 0.95), 0.2) : 1;
+      const z = wide ? ease('zoom', span(at, vh * 0.03, vh * 0.72), 0.2) : 1;
       if (wide && artBox) {
         const e = soft(z), s = Math.pow(grow, e), cx = artBox.x + artBox.w * 0.5254, cy = artBox.y + artBox.h * 0.5667;
         put(heroText, 'transform', `translate3d(${-170 * e}px,0,0)`); put(heroText, 'opacity', (1 - span(z, 0.08, 0.42)).toFixed(3));
@@ -158,132 +124,21 @@
         });
       }
       /* The steps rise one after another; on phones each row slides in as it arrives. */
-      const rise = wide && ease('rise', span(at, vh * 0.78, vh * 1.75), 0.14);
+      const rise = wide && ease('rise', span(at, vh * 0.56, vh * 1.25), 0.14);
       stairs.forEach((li, i) => {
         const t = wide ? span(rise, i * 0.15, i * 0.15 + 0.4) : ease('step' + i, R.stats ? span(vh - R.stats.top - stepTops[i], vh * 0.04, vh * 0.34) : 0, 0.2);
         put(li, 'transform', wide ? `translate3d(0,${(104 * (1 - out(t))).toFixed(2)}%,0)` : `translate3d(${(-104 * (1 - out(t))).toFixed(2)}%,0,0)`);
       });
     }
 
-    /* The navy introduction lifts away from the finished cards. */
-    if (R.svc && pinned() && !phone.matches) put(front, 'clip-path', `inset(0 0 ${(100 * soft(ease('svc', span(-R.svc.top, vh * 0.3, vh * 1.1), 0.2))).toFixed(2)}% 0)`);
-
-    if (R.how) {
-      if (pinned()) {
-        const q = ease('how', span(-R.how.top, vh * 0.05, R.how.height - vh * (phone.matches ? 1.12 : 2.32)) * 5, 0.13);
-        const k = Math.min(4, Math.floor(q)), f = soft(span(q - k, 0.12, 0.88));
-        const enter = span(vh - R.how.top, vh * 0.35, vh);
-        const len = q === 0 ? acc[0] * enter : mix(acc[k], acc[k + 1], f);
-        const cx = mix(nodes[k].x, nodes[k + 1].x, f), cy = mix(nodes[k].y, nodes[k + 1].y, f);
-        const fx = vw * (phone.matches ? 0.5 : 0.56), fy = vh * (phone.matches ? 0.66 : 0.6);
-        put(path, 'transform', `translate3d(${(fx - cx).toFixed(1)}px,${(fy - cy).toFixed(1)}px,0)`);
-        legs.forEach((l, i) => {
-          const from = i ? acc[i - 1] : 0, size = acc[i] - from, t = clamp(len - from, 0, size);
-          put(l, 'visibility', t > 0 ? 'visible' : 'hidden'); put(l, 'stroke-dasharray', `${size} ${size}`); put(l, 'stroke-dashoffset', (size - t).toFixed(1));
-        });
-        const leg = Math.max(0, acc.findIndex(v => len <= v + 0.01)), at = len - (leg ? acc[leg - 1] : 0), ahead = at < 6;
-        const a = legs[leg].getPointAtLength(at), c2 = legs[leg].getPointAtLength(ahead ? at + 6 : at - 6), b = ahead ? { x: 2 * a.x - c2.x, y: 2 * a.y - c2.y } : c2;
-        tip.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(a.y - b.y, a.x - b.x) * 57.2958 + 90})`);
-        if (phone.matches) put(howText, 'opacity', (1 - span(q, 0.1, 0.45)).toFixed(3));
-        const on = Math.round(mix(k, k + 1, f));
-        steps.forEach((s, i) => { s.classList.toggle('done', i < on); s.classList.toggle('now', i === on); });
-        drift.forEach((g, i) => put(g, 'transform', `translate3d(0,${(-q * vh * [0.13, 0.26, 0.2][i]).toFixed(1)}px,0)`));
-      }
-    }
-
-    if (R.quotes && pinned() && !phone.matches) put(quotesIn, 'clip-path', `inset(0 ${(50 * (1 - soft(ease('quotes', span(-R.quotes.top, 0, vh * 0.85), 0.2)))).toFixed(2)}%)`);
-
-    if (R.cases && pinned()) {
-      const on = -R.cases.top < vh * -0.4 ? -1 : clamp(Math.floor(-R.cases.top / vh), 0, 2);
-      cases.forEach((c, i) => c.classList.toggle('on', i === on));
-    }
-
-    /* The video frame grows until it is the page, then its text arrives. */
-    if (pinned() && phone.matches) { if (R.grow) put(growBox, 'clip-path', `inset(0 ${(5 * (1 - soft(ease('grow', span(vh - R.grow.top, vh * 0.1, vh * 0.7))))).toFixed(2)}% round ${R.grow.top < vh * 0.3 ? 0 : 10}px)`); }
-    else if (R.why && pinned() && from) {
-      const t = ease('grow', span(-R.why.top, vh * 0.3, vh * 1.15), 0.2), e = 1 - soft(t), say = span(t, 0.78, 1);
-      put(growBox, 'visibility', t > 0 ? 'visible' : 'hidden'); put(growBox, 'opacity', span(t, 0, 0.1).toFixed(3));
-      put(growBox, 'clip-path', `inset(${from.map(n => (n * e).toFixed(1) + 'px').join(' ')} round ${(10 * e).toFixed(1)}px)`);
-      put(growIn, 'opacity', say.toFixed(3));
-    }
-    if (R.card) {
-      const t = soft(ease('card', span(vh - R.card.top, 0, vh * 0.55)));
-      put(pCard, 'transform', `translate3d(0,${(80 * (1 - t)).toFixed(1)}px,0) scale(${mix(0.86, 1, t).toFixed(3)})`);
-      put(pArrows, 'transform', `translate3d(${(260 * (1 - t)).toFixed(1)}px,${(260 * (1 - t)).toFixed(1)}px,0) scale(${mix(1.5, 1, t).toFixed(3)})`);
-      put(belt0, 'transform', `translate3d(${(ease('belt', clamp((y - lastY) * -1.4, -90, 90), 0.1)).toFixed(1)}px,0,0)`);
-    }
     if (R.adv) {
-      const t = ease('adv', span(vh - R.adv.top, 0, vh * 1.25)), f = out(span(t, 0.1, 0.62));
+      const t = ease('adv', span(vh - R.adv.top, 0, vh * 1.1));
       put(advArrow, 'transform', `translate3d(${(520 * (1 - soft(t))).toFixed(1)}px,${(520 * (1 - soft(t))).toFixed(1)}px,0)`);
-      put(form0, 'transform', `translate3d(0,${(150 * (1 - f)).toFixed(1)}px,0) rotate(${(3 * (1 - f)).toFixed(2)}deg)`);
     }
-    lastY = y;
     if (busy) wake();
   }
   addEventListener('scroll', wake, { passive: true });
   hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; wake(); } });
-  /* Links inside pinned scenes: keyboard focus moves the page to where each one shows. */
-  const reveal = (el, to) => el.addEventListener('focus', () => { if (pinned() && el.matches(':focus-visible')) scrollTo({ top: to(), behavior: 'instant' }); });
-  const topOf = el => el.getBoundingClientRect().top + scrollY;
-  reveal($('.cta .btn'), () => topOf(how) + how.offsetHeight - innerHeight * (phone.matches ? 1.05 : 2.2));
-  cases.forEach((c, i) => reveal($('.btn', c), () => topOf(caseBox) + innerHeight * (i + 0.3)));
-  $$('.svc a').forEach(a => reveal(a, () => phone.matches ? topOf(a) - innerHeight / 2 : topOf(svcStage.parentNode) + innerHeight * 1.2));
-  reveal(video, () => phone.matches ? topOf(video) - innerHeight / 3 : topOf(why) + innerHeight * 0.1);
-
-  /* University picker: plays by itself until someone takes over. */
-  const cards = $$('.uni'), chips = $$('.chip'), say = $('#uni-say'), auto = $('.auto');
-  const glide = () => (moving() ? 'smooth' : 'auto');
-  let chosen = -1, userPaused = false;
-  function choose(i, byUser) {
-    const card = cards[i], chip = chips[i], strip = chip.closest('ul');
-    chosen = i;
-    chips.forEach(c => c.setAttribute('aria-pressed', c === chip));
-    cards.forEach(c => c.classList.toggle('pick', c === card));
-    track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2, behavior: glide() });
-    strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: glide() });
-    if (byUser) {
-      const [n, o] = $$('.up b', card).map(b => b.textContent);
-      say.textContent = `${$('h3', card).textContent}: acceptance rate ${n} nationally, ${o} for Ascend Now students.`;
-      setAuto(false);
-    }
-    if (moving()) { card.classList.add('reset'); void card.offsetWidth; card.classList.remove('reset'); }
-  }
-  function setAuto(on) {
-    userPaused = !on;
-    unis.classList.toggle('playing', on);
-    auto.textContent = on ? 'Pause' : 'Play';
-    auto.setAttribute('aria-label', on ? 'Pause the university slideshow' : 'Play the university slideshow');
-  }
-  auto.removeAttribute('aria-pressed');
-  auto.addEventListener('click', () => setAuto(userPaused));
-  chips.forEach((c, i) => {
-    c.addEventListener('click', () => choose(i, true));
-    c.addEventListener('animationend', () => { if (!userPaused) choose((i + 1) % cards.length); });
-  });
-  $('.prev').addEventListener('click', () => choose(Math.max(0, chosen - 1), true));
-  $('.next').addEventListener('click', () => choose(Math.min(cards.length - 1, chosen + 1), true));
-  const rail = $('.rail');
-  const hold = on => () => unis.classList.toggle('hold', on);
-  rail.addEventListener('pointerenter', hold(true)); rail.addEventListener('pointerleave', hold(false));
-  track.addEventListener('pointerdown', () => { if (!userPaused) setAuto(false); });
-  track.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) setAuto(false); }, { passive: true });
-  let seen = false;
-  new IntersectionObserver(([e]) => {
-    unis.classList.toggle('in', e.isIntersecting || !moving());
-    if (e.isIntersecting && !seen) { seen = true; choose(Math.max(2, chosen)); }
-  }, { threshold: 0.35 }).observe(track);
-  /* The centre card comes forward and its neighbours turn away. */
-  function fan() {
-    if (!moving()) return;
-    const mid = track.scrollLeft + track.clientWidth / 2;
-    cards.forEach(c => {
-      const d = clamp((c.offsetLeft + c.offsetWidth / 2 - mid) / 320, -2.5, 2.5), n = Math.min(1, Math.abs(d));
-      put(c, 'transform', `rotateY(${(clamp(d, -1, 1) * -24).toFixed(2)}deg) scale(${(1.08 - 0.2 * n).toFixed(3)})`);
-      put(c, 'z-index', String(10 - Math.round(Math.abs(d) * 3)));
-    });
-  }
-  track.addEventListener('scroll', fan, { passive: true });
-
   /* Menus. */
   const menus = $$('.menu'), nav = $('#nav'), burger = $('.burger'), wide = matchMedia('(min-width:1081px) and (hover:hover)');
   const set = (m, on) => { m.classList.toggle('open', on); $('button', m).setAttribute('aria-expanded', on); };
@@ -305,14 +160,6 @@
   });
   document.addEventListener('click', e => { if (!e.target.closest('.menu')) shut(); });
 
-  /* Partner logos. */
-  const belt = $('.belt'), pause = $('.partners .pause');
-  let held = false;
-  const still = on => belt.classList.toggle('still', on);
-  pause.addEventListener('click', () => { held = !held; still(held); pause.setAttribute('aria-pressed', held); });
-  $('.logos').addEventListener('pointerenter', () => still(true));
-  $('.logos').addEventListener('pointerleave', () => still(held));
-
   /* Form: checks the fields, sends nothing anywhere. */
   const form = $('#form'), note = $('.form-say');
   form.addEventListener('submit', e => {
@@ -329,29 +176,25 @@
   function fit() {
     /* Pinned scenes need room; very short windows get the normal page. */
     root.classList.toggle('pinned', moving() && innerHeight >= 600);
-    layout(); fan(); wake();
+    layout(); wake();
   }
   function show(on) {
     root.classList.toggle('motion', on);
     toggle.setAttribute('aria-pressed', on);
     toggle.textContent = on ? 'Motion on' : 'Motion off';
-    wipe(); tip.removeAttribute('transform');
-    if (on) { arm(); setAuto(!userPaused); }
+    wipe();
+    if (on) arm();
     else {
-      io.disconnect(); unis.classList.add('in');
-      steps.forEach(s => s.classList.remove('now', 'done'));
-      cards.forEach(c => c.classList.remove('pick')); chips.forEach(c => c.setAttribute('aria-pressed', false)); seen = false;
+      io.disconnect();
       counters.forEach((c, el) => { cancelAnimationFrame(c.raf); el.textContent = c.text; });
     }
     fit();
-    if (!on) requestAnimationFrame(() => track.scrollTo({ left: 0, behavior: 'instant' }));
   }
   toggle.addEventListener('click', () => {
     /* Scenes change the page height, so keep the section being viewed in place. */
     const secs = $$('main section, footer'), now = secs.filter(s => s.getBoundingClientRect().top < innerHeight / 2).pop();
     show(!moving());
     if (now && now !== hero) now.scrollIntoView({ block: 'start', behavior: 'instant' });
-    if (now === quotes && pinned() && !phone.matches) scrollBy({ top: innerHeight, behavior: 'instant' });
   });
   $('#replay').addEventListener('click', () => {
     scrollTo({ top: 0, behavior: 'instant' });

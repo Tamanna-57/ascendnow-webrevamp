@@ -37,7 +37,7 @@
 </header>
 
 <main id="main">
-  <div class="open"><div class="stage">
+  <div class="opening"><div class="stage">
   <section class="hero">
     <div class="wrap">
       <div class="hero-t">
@@ -75,10 +75,10 @@
   </section>
   </div></div>
 
-  <section class="services"><div class="svc-stage">
+  <section class="services">
     <div class="wide">
       <h2 class="mid">Our Personalized Tutoring and Coaching Services</h2>
-      <div class="three">
+      <div class="three" data-in>
         <article class="svc">
           <h3><img src="assets/icons/svc-tutoring.svg" alt="" width="28" height="28">Academic Tutoring</h3>
           <p>1-1 personalized online tutoring from IB and IGCSE Examiners. See improvements in just four weeks!</p>
@@ -111,149 +111,122 @@
         </article>
       </div>
     </div>
-  </div></section>
+  </section>
 
-  <section class="unis" data-in aria-labelledby="unis-h">
-    <h2 class="mid" id="unis-h">Ascend Now Students Get Into The <mark>Best Universities</mark></h2>
-    <p class="pick-t" id="pick-t">Pick your dream university</p>
-    <ul class="chips" aria-labelledby="pick-t"><li><button type="button" class="chip" aria-pressed="false" data-uni="0">Georgia Tech</button></li><li><button type="button" class="chip" aria-pressed="false" data-uni="1">Emory</button></li><li><button type="button" class="chip" aria-pressed="false" data-uni="2">Carnegie Mellon</button></li><li><button type="button" class="chip" aria-pressed="false" data-uni="3">Dartmouth</button></li><li><button type="button" class="chip" aria-pressed="false" data-uni="4">UChicago</button></li><li><button type="button" class="chip" aria-pressed="false" data-uni="5">Johns Hopkins</button></li><li><button type="button" class="chip" aria-pressed="false" data-uni="6">NYU</button></li><li><button type="button" class="chip" aria-pressed="false" data-uni="7">Caltech</button></li><li><button type="button" class="chip" aria-pressed="false" data-uni="8">Ohio State</button></li><li><button type="button" class="chip" aria-pressed="false" data-uni="9">Michigan State</button></li></ul>
-    <button class="pause auto" type="button" aria-pressed="false">Pause</button>
-    <p class="sr" role="status" id="uni-say"></p>
-    <div class="rail">
-      <button class="nudge prev" type="button" aria-label="Previous universities"><svg viewBox="0 0 12 12" width="13" height="13" fill="none" aria-hidden="true"><path d="M1.5 4 6 8l4.5-4" stroke="currentColor" stroke-width="1.5"/></svg></button>
-      <ul class="track" tabindex="0" aria-label="University acceptance rates">
-          <li class="uni" id="uni-0">
-            <img src="assets/img/georgia-institute-of-technology.webp" alt="" width="230" height="92">
-            <h3>Georgia Tech</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.2667"><b>16%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:0.7000"><b>42%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/georgia-institute-of-technology/"><strong>162%</strong> Above Average</a>
-          </li>
-          <li class="uni" id="uni-1">
-            <img src="assets/img/emory-university.webp" alt="" width="230" height="92">
-            <h3>Emory University</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.1833"><b>11%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:0.5333"><b>32%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/emory-university/"><strong>190%</strong> Above Average</a>
-          </li>
-          <li class="uni" id="uni-2">
-            <img src="assets/img/carnegie-mellon-university.webp" alt="" width="230" height="92">
-            <h3>Carnegie Mellon University</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.2000"><b>12%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:0.7167"><b>43%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/carnegie-mellon-university/"><strong>258%</strong> Above Average</a>
-          </li>
-          <li class="uni" id="uni-3">
-            <img src="assets/img/dartmouth-college-logo.webp" alt="" width="230" height="92">
-            <h3>Dartmouth College</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.1167"><b>7%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:0.4167"><b>25%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/dartmouth-college/"><strong>257%</strong> Above Average</a>
-          </li>
-          <li class="uni" id="uni-4">
-            <img src="assets/img/university-of-chicago-logo.webp" alt="" width="230" height="92">
-            <h3>University of Chicago</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.0833"><b>5%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:0.2500"><b>15%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/university-of-chicago/"><strong>200%</strong> Above Average</a>
-          </li>
-          <li class="uni" id="uni-5">
-            <img src="assets/img/johns-hopkins-university-logo.webp" alt="" width="230" height="92">
-            <h3>Johns Hopkins University</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.1167"><b>7%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:0.2500"><b>15%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/johns-hopkins-university/"><strong>114%</strong> Above Average</a>
-          </li>
-          <li class="uni" id="uni-6">
-            <img src="assets/img/new-york-university-logo.webp" alt="" width="230" height="92">
-            <h3>New York University</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.2167"><b>13%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:1.0000"><b>60%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/new-york-university/"><strong>362%</strong> Above Average</a>
-          </li>
-          <li class="uni" id="uni-7">
-            <img src="assets/img/caltech-university.webp" alt="" width="230" height="92">
-            <h3>California Institute of Technology</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.1500"><b>9%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:0.3500"><b>21%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/caltech/"><strong>133%</strong> Above Average</a>
-          </li>
-          <li class="uni" id="uni-8">
-            <img src="assets/img/ohio-state-university.webp" alt="" width="230" height="92">
-            <h3>Ohio State University</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.2000"><b>12%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:0.9500"><b>57%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/ohio-state-university/"><strong>375%</strong> Above Average</a>
-          </li>
-          <li class="uni" id="uni-9">
-            <img src="assets/img/michigan-state-university-logo.webp" alt="" width="230" height="92">
-            <h3>Michigan State University</h3>
-            <div class="rates">
-              <p class="rate-t">Acceptance Rate</p>
-              <div class="duel">
-                <div><div class="zone"><div class="up" style="--v:0.2000"><b>12%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="22" height="22">National</p></div>
-                <div class="ours"><div class="zone"><div class="up" style="--v:0.5333"><b>32%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="24" height="24">Ascend Now</p></div>
-              </div>
-            </div>
-            <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/michigan-state-university-msu/"><strong>166%</strong> Above Average</a>
-          </li>
+  <section class="unis">
+    <div class="wide">
+      <h2 class="mid">Ascend Now Students Get Into The <mark>Best Universities</mark></h2>
+      <ul class="ten">
+      <li class="uni" data-in style="--d:0.00s">
+        <img src="assets/img/georgia-institute-of-technology.webp" alt="" width="250" height="100">
+        <h3>Georgia Tech</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.2667"><b>16%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:0.7000"><b>42%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/georgia-institute-of-technology/" aria-label="162% Above Average: Georgia Tech"><strong>162%</strong> Above Average</a>
+      </li>
+      <li class="uni" data-in style="--d:0.08s">
+        <img src="assets/img/emory-university.webp" alt="" width="250" height="100">
+        <h3>Emory University</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.1833"><b>11%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:0.5333"><b>32%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/emory-university/" aria-label="190% Above Average: Emory University"><strong>190%</strong> Above Average</a>
+      </li>
+      <li class="uni" data-in style="--d:0.16s">
+        <img src="assets/img/carnegie-mellon-university.webp" alt="" width="250" height="100">
+        <h3>Carnegie Mellon University</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.2000"><b>12%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:0.7167"><b>43%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/carnegie-mellon-university/" aria-label="258% Above Average: Carnegie Mellon University"><strong>258%</strong> Above Average</a>
+      </li>
+      <li class="uni" data-in style="--d:0.24s">
+        <img src="assets/img/dartmouth-college-logo.webp" alt="" width="250" height="100">
+        <h3>Dartmouth College</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.1167"><b>7%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:0.4167"><b>25%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/dartmouth-college/" aria-label="257% Above Average: Dartmouth College"><strong>257%</strong> Above Average</a>
+      </li>
+      <li class="uni" data-in style="--d:0.32s">
+        <img src="assets/img/university-of-chicago-logo.webp" alt="" width="250" height="100">
+        <h3>University of Chicago</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.0833"><b>5%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:0.2500"><b>15%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/university-of-chicago/" aria-label="200% Above Average: University of Chicago"><strong>200%</strong> Above Average</a>
+      </li>
+      <li class="uni" data-in style="--d:0.00s">
+        <img src="assets/img/johns-hopkins-university-logo.webp" alt="" width="250" height="100">
+        <h3>Johns Hopkins University</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.1167"><b>7%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:0.2500"><b>15%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/johns-hopkins-university/" aria-label="114% Above Average: Johns Hopkins University"><strong>114%</strong> Above Average</a>
+      </li>
+      <li class="uni" data-in style="--d:0.08s">
+        <img src="assets/img/new-york-university-logo.webp" alt="" width="250" height="100">
+        <h3>New York University</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.2167"><b>13%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:1.0000"><b>60%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/new-york-university/" aria-label="362% Above Average: New York University"><strong>362%</strong> Above Average</a>
+      </li>
+      <li class="uni" data-in style="--d:0.16s">
+        <img src="assets/img/caltech-university.webp" alt="" width="250" height="100">
+        <h3>California Institute of Technology</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.1500"><b>9%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:0.3500"><b>21%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/caltech/" aria-label="133% Above Average: California Institute of Technology"><strong>133%</strong> Above Average</a>
+      </li>
+      <li class="uni" data-in style="--d:0.24s">
+        <img src="assets/img/ohio-state-university.webp" alt="" width="250" height="100">
+        <h3>Ohio State University</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.2000"><b>12%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:0.9500"><b>57%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/ohio-state-university/" aria-label="375% Above Average: Ohio State University"><strong>375%</strong> Above Average</a>
+      </li>
+      <li class="uni" data-in style="--d:0.32s">
+        <img src="assets/img/michigan-state-university-logo.webp" alt="" width="250" height="100">
+        <h3>Michigan State University</h3>
+        <p class="rate-t">Acceptance Rate</p>
+        <div class="duel">
+          <div><div class="zone"><div class="up" style="--v:0.2000"><b>12%</b><i></i></div></div><p><img src="assets/icons/national.svg" alt="" width="16" height="16">National</p></div>
+          <div class="ours"><div class="zone"><div class="up" style="--v:0.5333"><b>32%</b><i></i></div></div><p><img src="assets/icons/ascend.svg" alt="" width="18" height="18">Ascend Now</p></div>
+        </div>
+        <a class="above" href="https://ascendnow.org/college-admission-counselling/us-universities/michigan-state-university-msu/" aria-label="166% Above Average: Michigan State University"><strong>166%</strong> Above Average</a>
+      </li>
       </ul>
-      <button class="nudge next" type="button" aria-label="More universities"><svg viewBox="0 0 12 12" width="13" height="13" fill="none" aria-hidden="true"><path d="M1.5 4 6 8l4.5-4" stroke="currentColor" stroke-width="1.5"/></svg></button>
     </div>
   </section>
 
-  <section class="how"><div class="how-stage">
-    <div class="drift" aria-hidden="true"><i></i><i></i><i></i></div>
+  <section class="how">
     <div class="wrap">
       <h2>How We Work</h2>
       <p>At Ascend Now, we partner in your child's educational journey with a team of experienced advisors, coaches, and educators to ensure they not only learn but also enjoy the process. Their success is our mission.</p>
-      <div class="path">
-        <svg aria-hidden="true"><path class="base"/><path class="draw"/><path class="tip" d="M-30 22 0-26 30 22 0 8Z"/></svg>
+      <div class="path" data-in>
+        <svg aria-hidden="true"><path class="base"/><path class="draw"/><path class="tip" d="M-13 10 0-14 13 10Z"/></svg>
         <ol>
           <li class="step" style="--i:0"><div class="step-h"><img src="assets/icons/step1.svg" alt="Step 1" width="50" height="50"><h3>Speak with an advisor</h3></div><p>First, we assess your child's learning needs and goals, then craft a bespoke program and timeline to achieve them.</p></li>
           <li class="step" style="--i:1"><div class="step-h"><img src="assets/icons/step2.svg" alt="Step 2" width="50" height="50"><h3>Performance Coach meeting</h3></div><p>Every student gets a dedicated coach to match them with the ideal tutor based on learning preferences.</p></li>
@@ -264,46 +237,44 @@
         </ol>
       </div>
     </div>
-  </div></section>
+  </section>
 
-  <section class="quotes"><div class="quotes-stage">
+  <section class="quotes">
     <div class="wide">
       <h2>Hear From <mark>Our Families</mark></h2>
       <div class="three">
-        <figure class="quote"><h3>Hands-on support in creating my non-profit project</h3><blockquote>Ascend has tremendously helped me navigate this stressful college process. From providing hands-on support in creating my non-profit project to assisting with publishing my research paper, and, most importantly, crafting my college essays.</blockquote><figcaption><img src="assets/img/kate.webp" alt="" width="72" height="72"><span><b>Kate W</b>Student | College Counseling</span></figcaption></figure>
-        <figure class="quote"><h3>Help with college application process</h3><blockquote>Faaiza has helped me tremendously throughout my application process and thanks to her patience and amazing reliability, she helped me achieve my dream, getting accepted into Boston College. This could not have been possible without her.</blockquote><figcaption><img src="assets/img/hugo.webp" alt="" width="72" height="72"><span><b>Hugo H</b>Student | College Counseling</span></figcaption></figure>
-        <figure class="quote"><h3>Strong, confident children</h3><blockquote>Ascend Now is teaching our children to be strong, confident, thoughtful, resilient and, importantly, to embrace challenges. We are incredibly grateful and thankful for their ongoing support and commitment to our children’s success.</blockquote><figcaption><img src="assets/img/tara.webp" alt="" width="72" height="72"><span><b>Tara B</b>Parent | College Counseling</span></figcaption></figure>
+        <figure class="quote" data-in><h3>Hands-on support in creating my non-profit project</h3><blockquote>Ascend has tremendously helped me navigate this stressful college process. From providing hands-on support in creating my non-profit project to assisting with publishing my research paper, and, most importantly, crafting my college essays.</blockquote><figcaption><img src="assets/img/kate.webp" alt="" width="72" height="72"><span><b>Kate W</b>Student | College Counseling</span></figcaption></figure>
+        <figure class="quote" data-in><h3>Help with college application process</h3><blockquote>Faaiza has helped me tremendously throughout my application process and thanks to her patience and amazing reliability, she helped me achieve my dream, getting accepted into Boston College. This could not have been possible without her.</blockquote><figcaption><img src="assets/img/hugo.webp" alt="" width="72" height="72"><span><b>Hugo H</b>Student | College Counseling</span></figcaption></figure>
+        <figure class="quote" data-in><h3>Strong, confident children</h3><blockquote>Ascend Now is teaching our children to be strong, confident, thoughtful, resilient and, importantly, to embrace challenges. We are incredibly grateful and thankful for their ongoing support and commitment to our children’s success.</blockquote><figcaption><img src="assets/img/tara.webp" alt="" width="72" height="72"><span><b>Tara B</b>Parent | College Counseling</span></figcaption></figure>
       </div>
     </div>
-  </div></section>
+  </section>
 
   <section class="success">
     <div class="wrap">
       <h2>What Kind Of Success Can You Expect?</h2>
       <p>From improving grades in a short period of time, to helping students plan for college and create impactful projects for their profile, here are some examples of what we’ve helped our students achieve.</p>
     </div>
-    <div class="cases">
-      <div class="wrap three">
-        <article class="case"><div class="edge from" aria-hidden="true"><span class="val"><small>Expected</small><b>C</b><small>EE in Business</small></span><i></i></div><div class="edge to" aria-hidden="true"><i></i><span class="val"><small>Achieved</small><b>A</b><small>EE in Business</small></span></div>
+    <div class="wide three">
+        <article class="case" data-in><div class="jump" aria-hidden="true"><p class="val"><small>Expected</small><b>C</b><small>EE in Business</small></p><i></i><p class="val"><small>Achieved</small><b>A</b><small>EE in Business</small></p></div>
           <div class="case-h"><div><h3>Darren S</h3><p>Admitted into UBC Sauder</p></div><img src="assets/img/darren.webp" alt="Darren S, admitted into UBC Sauder" width="134" height="134"></div>
           <ul><li><svg class="tick" viewBox="0 0 20 21" width="20" height="21" fill="none" aria-hidden="true"><circle cx="10" cy="10.3" r="8.3" fill="#c9e265" opacity=".16"/><path class="ring" pathLength="1" d="M18.33 9.53v.76a8.33 8.33 0 1 1-4.94-7.61"/><path class="mark" pathLength="1" d="m7.5 9.46 2.5 2.5 8.33-8.34"/></svg><p>Darren’s <strong>EE in Business</strong> score improved from an expected <strong>C</strong> to an <strong>A</strong> using targeted research strategies.</p></li><li><svg class="tick" viewBox="0 0 20 21" width="20" height="21" fill="none" aria-hidden="true"><circle cx="10" cy="10.3" r="8.3" fill="#c9e265" opacity=".16"/><path class="ring" pathLength="1" d="M18.33 9.53v.76a8.33 8.33 0 1 1-4.94-7.61"/><path class="mark" pathLength="1" d="m7.5 9.46 2.5 2.5 8.33-8.34"/></svg><p>Visual aids and practice boosted his Biology and English grades, leading to <strong>successful university applications</strong>.</p></li></ul>
           <a class="btn outline" href="https://ascendnow.org/case-studies/ib-dp-tutoring/" aria-label="Read full case study: Darren S">Read Full Case Study</a>
         </article>
-        <article class="case"><div class="edge from" aria-hidden="true"><span class="val word"><small>Launched</small><b>Upgraidd</b><small>a non-profit</small></span><i></i></div><div class="edge to" aria-hidden="true"><i></i><span class="val word"><small>Accepted into</small><b>Babson</b><small>for Business</small></span></div>
+        <article class="case" data-in><div class="jump" aria-hidden="true"><p class="val word"><small>Launched</small><b>Upgraidd</b><small>a non-profit</small></p><i></i><p class="val word"><small>Accepted into</small><b>Babson</b><small>for Business</small></p></div>
           <div class="case-h"><div><h3>Dhiya B</h3><p>Admitted into Babson College</p></div><img src="assets/img/dhiya.webp" alt="Dhiya B, admitted into Babson College" width="134" height="134"></div>
           <ul><li><svg class="tick" viewBox="0 0 20 21" width="20" height="21" fill="none" aria-hidden="true"><circle cx="10" cy="10.3" r="8.3" fill="#c9e265" opacity=".16"/><path class="ring" pathLength="1" d="M18.33 9.53v.76a8.33 8.33 0 1 1-4.94-7.61"/><path class="mark" pathLength="1" d="m7.5 9.46 2.5 2.5 8.33-8.34"/></svg><p>Dhiya launched Upgraidd, a <strong>non-profit</strong> providing free e-services to small businesses.</p></li><li><svg class="tick" viewBox="0 0 20 21" width="20" height="21" fill="none" aria-hidden="true"><circle cx="10" cy="10.3" r="8.3" fill="#c9e265" opacity=".16"/><path class="ring" pathLength="1" d="M18.33 9.53v.76a8.33 8.33 0 1 1-4.94-7.61"/><path class="mark" pathLength="1" d="m7.5 9.46 2.5 2.5 8.33-8.34"/></svg><p>Built a strong college profile getting coveted <strong>acceptance</strong> into <strong>Babson for Business.</strong></p></li></ul>
           <a class="btn outline" href="https://ascendnow.org/case-studies/entrepreneurship/" aria-label="Read full case study: Dhiya B">Read Full Case Study</a>
         </article>
-        <article class="case"><div class="edge from" aria-hidden="true"><span class="val"><small>In</small><b>6</b><small>months</small></span><i></i></div><div class="edge to" aria-hidden="true"><i></i><span class="val num"><small>Over</small><b>20%</b><small>better in Math and computer science</small></span></div>
+        <article class="case" data-in><div class="jump" aria-hidden="true"><p class="val"><small>In</small><b>6</b><small>months</small></p><i></i><p class="val"><small>Over</small><b>20%</b><small>better in Math and computer science</small></p></div>
           <div class="case-h"><div><h3>William L</h3><p>Admitted into Boston College</p></div><img src="assets/img/william.webp" alt="William L, admitted into Boston College" width="134" height="134"></div>
           <ul><li><svg class="tick" viewBox="0 0 20 21" width="20" height="21" fill="none" aria-hidden="true"><circle cx="10" cy="10.3" r="8.3" fill="#c9e265" opacity=".16"/><path class="ring" pathLength="1" d="M18.33 9.53v.76a8.33 8.33 0 1 1-4.94-7.61"/><path class="mark" pathLength="1" d="m7.5 9.46 2.5 2.5 8.33-8.34"/></svg><p>Helped William start an education <strong>non-profit</strong> and <strong>intern</strong> at an Investment Bank.</p></li><li><svg class="tick" viewBox="0 0 20 21" width="20" height="21" fill="none" aria-hidden="true"><circle cx="10" cy="10.3" r="8.3" fill="#c9e265" opacity=".16"/><path class="ring" pathLength="1" d="M18.33 9.53v.76a8.33 8.33 0 1 1-4.94-7.61"/><path class="mark" pathLength="1" d="m7.5 9.46 2.5 2.5 8.33-8.34"/></svg><p>Improved grades in Math and computer science by <strong>over 20%</strong> in 6 months.</p></li></ul>
           <a class="btn outline" href="https://ascendnow.org/case-studies/william-l-passion-project/" aria-label="Read full case study: William L">Read Full Case Study</a>
         </article>
-      </div>
     </div>
   </section>
 
-  <section class="why"><div class="why-stage">
+  <section class="why">
     <div class="wide">
       <h2>Why Choose <mark>Ascend Now?</mark></h2>
       <div class="why-a">
@@ -315,7 +286,7 @@
         <a class="video" href="https://www.youtube.com/watch?v=-Hho7Pm7Tgs" target="_blank" rel="noopener" aria-label="Watch the Ascend Now video on YouTube (opens in a new tab)"><img src="assets/img/video.webp" alt="" width="480" height="360" loading="lazy"><span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#24326b" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7Z"/></svg></span></a>
       </div>
     </div>
-    <div class="grow">
+    <div data-in><div class="grow">
       <svg class="facets" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#2b4279" d="M0 0h420L250 330 0 250Z"/><path fill="#1c2756" d="m420 0 330 90-190 320-310-80Z"/><path fill="#2d4b84" d="M750 90 1010 0h270v210l-330 120Z"/><path fill="#1f2b5e" d="m950 330 330-120v330l-250 60Z"/><path fill="#293c74" d="m0 430 260 90 90 200H0Z"/><path fill="#1b2553" d="m560 410 300 110-60 200H480Z"/></svg>
       <div class="wide">
       <h3><svg class="lead" viewBox="0 0 24 27" width="30" height="27" aria-hidden="true"><path fill="#00b0e6" d="M12.97 4.77a1.22 1.22 0 0 1 1.72 0l8.1 8.1a1.22 1.22 0 0 1 0 1.72l-8.1 8.1a1.22 1.22 0 0 1-1.72-1.71l6.03-6.03H2.07a1.22 1.22 0 0 1 0-2.43H19l-6.03-6.03a1.22 1.22 0 0 1 0-1.72Z"/></svg>Your Chance to Shine</h3>
@@ -326,8 +297,8 @@
         <div><h4>Resources</h4><p>Gain access to an extensive library of examiner-crafted notes, guides, and practice exams that set you apart in your academic journey.</p></div>
       </div>
       </div>
-    </div>
-  </div></section>
+    </div></div>
+  </section>
 
   <section class="partners" data-in>
     <div class="wrap">
@@ -336,8 +307,7 @@
         <div><p class="p-t">We’ve partnered with the best <b>international schools</b> and <b>companies</b> in the world.</p><a class="btn" href="https://ascendnow.org/empower-your-students-to-become-entrepreneurs/">See Our Work with Schools</a></div>
         <ul class="p-n"><li><b><span class="sr">45+</span><span aria-hidden="true" data-count="45" data-dec="0" data-suffix="+">45+</span></b>International Partners</li><li><b><span class="sr">28+</span><span aria-hidden="true" data-count="28" data-dec="0" data-suffix="+">28+</span></b>Countries</li><li><b><span class="sr">50,000+</span><span aria-hidden="true" data-count="50000" data-dec="0" data-suffix="+">50,000+</span></b>Students Impacted</li></ul>
       </div>
-      <div class="logos"><div class="belt-v"><div class="belt"><ul><li><img src="assets/img/p-goldman.webp" alt="Goldman Sachs" width="100" height="40"></li><li><img src="assets/img/p-ypo.webp" alt="YPO" width="100" height="40"></li><li><img src="assets/img/p-fbn.webp" alt="FBN" width="100" height="40"></li><li><img src="assets/img/p-accenture.webp" alt="Accenture" width="100" height="40"></li><li><img src="assets/img/p-uwc.webp" alt="UWC South East Asia" width="100" height="40"></li><li><img src="assets/img/p-dulwich.webp" alt="Dulwich College International" width="100" height="40"></li><li><img src="assets/img/p-ais.webp" alt="Australian International School" width="100" height="40"></li></ul><ul aria-hidden="true"><li><img src="assets/img/p-goldman.webp" alt="" width="100" height="40"></li><li><img src="assets/img/p-ypo.webp" alt="" width="100" height="40"></li><li><img src="assets/img/p-fbn.webp" alt="" width="100" height="40"></li><li><img src="assets/img/p-accenture.webp" alt="" width="100" height="40"></li><li><img src="assets/img/p-uwc.webp" alt="" width="100" height="40"></li><li><img src="assets/img/p-dulwich.webp" alt="" width="100" height="40"></li><li><img src="assets/img/p-ais.webp" alt="" width="100" height="40"></li></ul></div></div></div>
-      <button class="pause" type="button" aria-pressed="false">Pause logos</button>
+      <ul class="logos"><li><img src="assets/img/p-goldman.webp" alt="Goldman Sachs" width="125" height="50"></li><li><img src="assets/img/p-ypo.webp" alt="YPO" width="125" height="50"></li><li><img src="assets/img/p-fbn.webp" alt="FBN" width="125" height="50"></li><li><img src="assets/img/p-accenture.webp" alt="Accenture" width="125" height="50"></li><li><img src="assets/img/p-uwc.webp" alt="UWC South East Asia" width="125" height="50"></li><li><img src="assets/img/p-dulwich.webp" alt="Dulwich College International" width="125" height="50"></li><li><img src="assets/img/p-ais.webp" alt="Australian International School" width="125" height="50"></li></ul>
     </div>
   </section>
 
@@ -353,8 +323,8 @@
       </div>
       <form id="form" novalidate>
         <fieldset><legend>You are a<em>*</em></legend><label class="ck"><input type="radio" name="who" value="parent" required> Parent</label><label class="ck"><input type="radio" name="who" value="student"> Student</label></fieldset>
-        <label>First name<em>*</em><input name="first" autocomplete="given-name" required></label>
-        <label>Last name<em>*</em><input name="last" autocomplete="family-name" required></label>
+        <label class="half">First name<em>*</em><input name="first" autocomplete="given-name" required></label>
+        <label class="half">Last name<em>*</em><input name="last" autocomplete="family-name" required></label>
         <label>Email<em>*</em><input type="email" name="email" autocomplete="email" required></label>
         <div class="tel"><label>Country code<em>*</em><select name="cc" required><option>+1</option><option>+44</option><option>+61</option><option>+65</option><option>+91</option><option>+852</option><option>+971</option></select></label><label>Phone number<em>*</em><input type="tel" name="tel" autocomplete="tel-national" required></label></div>
         <label>School Name<em>*</em><small>What school do you/your child study at?</small><input name="school" required></label>
