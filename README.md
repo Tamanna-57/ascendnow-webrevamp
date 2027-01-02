@@ -13,7 +13,7 @@ python3 -m http.server 8000
 |---|---|
 | `index.html` | Page content |
 | `css/style.css` | Design tokens, layout and transitions |
-| `js/main.js` | Scroll triggers, opening scene, How We Work line, university picker, menus, form check |
+| `js/main.js` | Scroll triggers, opening scene, university picker, menus, form check |
 | `assets/` | Logos, photos, icons and Poppins, copied from the live site |
 
 **How motion works.** The page is complete without motion. Two classes on `<html>` switch it on:
