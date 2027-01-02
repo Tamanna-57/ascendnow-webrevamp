@@ -17,16 +17,19 @@
   </g></svg>`;
   const ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  /* Opens a page of the website, like the arrows in the services cards. */
+  const OUT = ARROW.replace('M3 8h10M9 4l4 4-4 4', 'M4 12 12 4M5.5 4H12v6.5');
+
   const open = el('button', 'up-open'); open.type = 'button';
   open.setAttribute('aria-haspopup', 'dialog'); open.setAttribute('aria-expanded', 'false'); open.setAttribute('aria-controls', 'uppy');
-  open.innerHTML = pal('up-wave') + '<span>Ask Uppy</span>';
+  open.innerHTML = pal('up-wave') + '<span class="up-long">Find what you need</span><span class="up-short">Find it here</span>';
   const box = el('div', 'up-box'); box.id = 'uppy';
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'uppy-name');
-  box.innerHTML = `<div class="up-head">${pal()}<div><h2 id="uppy-name" tabindex="-1">Uppy</h2><p>Here to help</p></div>
+  box.innerHTML = `<div class="up-head">${pal()}<div><h2 id="uppy-name" tabindex="-1">Uppy</h2><p>Your guide</p></div>
       <button type="button" class="up-again" hidden>Start again</button>
       <button type="button" class="up-shut" aria-label="Close chat"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m3 3 12 12M15 3 3 15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
     <div class="up-log" role="log" aria-label="Chat with Uppy" tabindex="0"></div>
-    <form class="up-form"><label class="sr" for="uppy-ask">Your question</label><div><textarea id="uppy-ask" rows="1" maxlength="500" placeholder="Type your question" enterkeyhint="send" autocomplete="off"></textarea><button type="submit" aria-label="Send question"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 18V4M5 10l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <form class="up-form"><label class="sr" for="uppy-ask">Your question</label><div><textarea id="uppy-ask" rows="1" maxlength="500" placeholder="Or type your question" enterkeyhint="send" autocomplete="off"></textarea><button type="submit" aria-label="Send question"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 18V4M5 10l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <p>Uppy is an AI helper and can make mistakes. Please don’t share personal details.</p></form>`;
   document.body.append(open, box);
   const log = box.querySelector('.up-log'), form = box.querySelector('form'), ask = box.querySelector('textarea'), again = box.querySelector('.up-again'), face = box.querySelector('.up-head .up-pal');
@@ -46,12 +49,54 @@
   const add = (node, to = log) => { node.classList.add('up-new'); to.append(node); return node; };
   /* A new answer is shown from its first line, so nobody has to scroll back up to read it. */
   const reveal = node => { log.scrollTop += node.getBoundingClientRect().top - log.getBoundingClientRect().top - 14; };
-  const clearAsks = () => log.querySelectorAll('.up-asks').forEach(n => n.remove());
+  const clearAsks = () => log.querySelectorAll('.up-asks,.up-map').forEach(n => n.remove());
+  const button = (cls, text, act) => { const b = el('button', cls, text.replace(/'/g, '’')); b.type = 'button'; b.onclick = act; return b; };
+  const pageLink = ([title, url]) => { const a = el('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.append(title.replace(/'/g, '’')); a.append(el('span', 'sr', ' (opens in a new tab)')); return a; };
 
-  function asks(list, advisor) {
+  /* The guide card. Tapping changes this one card in place, so the chat stays short. */
+  const map = guide.map; let at = 'home', past = [];
+  function card(id) {
+    const n = map[id], m = el('div', 'up-map');
+    at = id; m.setAttribute('role', 'group'); m.setAttribute('aria-label', n.title);
+    if (id !== 'home') {
+      const bar = el('div', 'up-way');
+      const back = button('', 'Back', () => visit(past.pop() || n.up, -1)); back.insertAdjacentHTML('afterbegin', ARROW); bar.append(back);
+      if (n.up !== 'home') bar.append(button('', 'All topics', () => { past = []; visit('home', -1); }));
+      m.append(bar);
+    }
+    const main = el('div', 'up-main'), h = el('h3', '', n.title); h.tabIndex = -1; main.append(h);
+    if (n.fact) { const p = el('p', 'up-fact'); inline(p, n.fact); main.append(p); }
+    const on = k => () => { past.push(id); visit(k, 1); };
+    if (n.go) { const ul = el('ul', 'up-go'); n.go.forEach(k => { const li = el('li'), b = button('', '', on(k)), t = el('span'); t.append(el('b', '', map[k].title), el('small', '', map[k].hint)); b.append(t); b.insertAdjacentHTML('beforeend', ARROW); li.append(b); ul.append(li); }); main.append(ul); }
+    (n.groups || []).forEach(g => {
+      main.append(el('h4', '', g.title));
+      const ul = el('ul', g.small ? 'up-small' : 'up-pages');
+      g.links.forEach(l => { const li = el('li'), a = pageLink(l); if (!g.small) a.insertAdjacentHTML('beforeend', OUT); li.append(a); ul.append(li); });
+      main.append(ul);
+    });
+    m.append(main);
+    const row = (label, list) => { const d = el('div', 'up-row'); d.append(el('p', '', label), ...list); m.append(d); };
+    if (n.asks) row('Ask me', n.asks.map(guide.question).filter(q => !talk.some(t => t.text === q)).map(q => button('', q, () => send(q, true))));   /* asked from a card */
+    if (n.also) row('Also explore', n.also.map(k => button('', map[k].name || map[k].title, on(k))));
+    if (m.lastChild.children.length === 1 && m.lastChild !== main) m.lastChild.remove();
+    m.append(button('up-adv', 'Talk to an advisor', toAdvisor));
+    return m;
+  }
+  function visit(id, way) {
+    const old = log.querySelector('.up-map'), now = card(id);
+    now.classList.add(way < 0 ? 'up-from-l' : 'up-from-r');
+    if (old) old.replaceWith(now); else { clearAsks(); log.append(now); }
+    again.hidden = !talk.length;
+    now.querySelector('h3').focus({ preventScroll: true });
+    if (id === 'home' && !talk.length) log.scrollTop = 0; else reveal(now);
+  }
+
+  function asks(list) {
     const g = el('div', 'up-asks'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Questions you can ask');
-    list.forEach(q => { const b = el('button', '', q.replace(/'/g, '’')); b.type = 'button'; b.onclick = () => send(q); g.append(b); });
-    if (advisor) { const b = el('button', 'up-adv', 'Talk to an advisor'); b.type = 'button'; b.onclick = toAdvisor; g.append(b); }
+    list.forEach(q => g.append(button('', q, () => send(q))));
+    /* The way back to the card the parent was looking at. */
+    const here = at; g.append(button('up-back', here === 'home' ? 'See all topics' : 'Back to ' + (map[here].name || map[here].title), () => visit(here, -1)));
+    g.append(button('up-adv', 'Talk to an advisor', toAdvisor));
     add(g);
   }
   function toAdvisor() {
@@ -82,7 +127,7 @@
     if (!r.ok) return local(q);
     const d = await r.json(); return d && typeof d.answer === 'string' && d.answer ? d : local(q);
   }
-  async function send(q) {
+  async function send(q, from) {
     q = q.trim(); if (!q || busy) return;
     const ctl = busy = new AbortController(), timer = setTimeout(() => ctl.abort(), 28000);
     /* Pressing a suggestion removes it, so the keyboard is moved somewhere sensible first. */
@@ -99,31 +144,61 @@
     if (busy !== ctl) return;              /* Start again was pressed meanwhile. */
     busy = null; wait.remove(); face.classList.remove('up-think');
     talk.push({ role: 'uppy', text: r.answer });
-    say(r); asks((r.next || []).filter(n => !talk.some(m => m.text === n)).slice(0, 2), true);
+    /* A broad question such as "SAT" also opens its card; a narrow one gets the answer alone. */
+    const best = guide.match(q)[0], place = best && best.sure && best.t.at, was = at;
+    if (place && !from) {
+      const c = card(place), inCard = new Set([...c.querySelectorAll('a')].map(a => a.href));
+      past = was === place || was === 'home' ? [] : [was];
+      say({ ...r, links: (r.links || []).filter(l => !inCard.has(l.url)) }); add(c);
+    } else { say(r); asks((r.next || []).filter(n => !talk.some(m => m.text === n)).slice(0, 2)); }
     face.classList.remove('up-hop'); void face.getBoundingClientRect(); face.classList.add('up-hop');
     reveal(mine);
   }
   function begin() {
     if (busy) busy.abort(); busy = null; talk = []; log.textContent = ''; again.hidden = true; face.classList.remove('up-think');
-    say({ answer: "Hi, I'm Uppy! Ask me about a course, an exam, results or university applications. I'll find the answer, so you don't have to search the whole website." });
-    asks(guide.START, false); log.scrollTop = 0;
+    past = [];
+    say({ answer: "Hi, I'm Uppy! Pick a topic and I'll show you everything about it. You can also type a question." });
+    add(card('home')); log.scrollTop = 0;
   }
   const others = [...document.body.children].filter(n => n !== box && n !== open && n.tagName !== 'SCRIPT');
+  let opener = open;
   function show(on, quiet) {
+    if (on) hideHello();
     root.classList.toggle('up-on', on); open.setAttribute('aria-expanded', on);
     if (on && !log.children.length) begin();
     cover();
-    if (on) (phone.matches ? box.querySelector('h2') : ask).focus({ preventScroll: true }); else if (!quiet) open.focus({ preventScroll: true });
+    if (on) (phone.matches ? box.querySelector('h2') : ask).focus({ preventScroll: true }); else if (!quiet) opener.focus({ preventScroll: true });
   }
   /* On phones the window fills the screen, so the page behind it is switched off. */
   const cover = () => { const on = phone.matches && root.classList.contains('up-on'); others.forEach(n => { n.inert = on; }); box.setAttribute('aria-modal', on); };
   phone.addEventListener('change', cover);
   const grow = () => { ask.style.height = ''; if (ask.scrollHeight > 52) ask.style.height = Math.min(ask.scrollHeight + 4, 120) + 'px'; };
-  open.onclick = () => show(true);
+  open.onclick = () => { opener = open; show(true); };
+  /* Any button marked data-uppy in the page opens the guide too. */
+  document.querySelectorAll('[data-uppy]').forEach(b => {
+    b.hidden = false;
+    b.addEventListener('click', () => {
+      const burger = document.querySelector('.burger');
+      opener = b;
+      if (burger && burger.getAttribute('aria-expanded') === 'true') { burger.click(); opener = burger; }
+      show(true);
+    });
+  });
   box.querySelector('.up-shut').onclick = () => show(false);
   again.onclick = () => { begin(); (phone.matches ? box.querySelector('h2') : ask).focus({ preventScroll: true }); };
   box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); show(false); } });
   ask.addEventListener('input', grow);
   ask.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   form.addEventListener('submit', e => { e.preventDefault(); const q = ask.value; if (busy || !q.trim()) return; ask.value = ''; grow(); send(q); });
+
+  /* One short hello, the first time someone visits. It goes away by itself. */
+  const KEY = 'uppy-hello', hello = el('div', 'up-hello');
+  const met = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  function hideHello() { clearTimeout(hello.timer); hello.remove(); try { localStorage.setItem(KEY, '1'); } catch { /* private window */ } }
+  hello.append(button('', 'Looking for something? I can take you there.', () => { opener = open; show(true); }));
+  const bye = button('up-bye', '', () => { const had = hello.contains(document.activeElement); hideHello(); if (had) open.focus({ preventScroll: true }); });
+  bye.setAttribute('aria-label', 'Close message'); bye.innerHTML = '<svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="m3 3 12 12M15 3 3 15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  hello.append(bye);
+  const leave = () => { hello.timer = setTimeout(() => hello.matches(':hover,:focus-within') ? leave() : hideHello(), 9000); };
+  if (!met()) setTimeout(() => { if (!met() && !root.classList.contains('up-on')) { open.before(hello); leave(); } }, 5000);
 })();

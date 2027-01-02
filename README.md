@@ -29,9 +29,11 @@ python3 -m http.server 8000
 
 All scroll-linked movement runs in one `frame()` function in `js/main.js`, which stops when nothing is moving.
 
-## Uppy, the chat helper
+## Uppy, the guide and chat helper
 
-Uppy works in two ways:
+Uppy opens with a card of topics (exams, university, student profile, results). Tapping leads to one card per topic with its lessons, results, useful pages, questions and related topics. The cards are the `map` in `js/guide.js`; they need no key. Typing a broad question such as "SAT" opens the same card. Uppy opens from the corner button, from "Find a topic" in the top bar, and from any button marked `data-uppy`. A short hello appears once per visitor (remembered in the browser as `uppy-hello`).
+
+For typed questions, Uppy works in two ways:
 
 - **Without a key:** prepared answers from `js/guide.js`, or links to the best matching pages.
 - **With a Gemini key:** Gemini writes the answer, using only matching text from ascendnow.org. If Gemini fails, Uppy falls back to the first way.
