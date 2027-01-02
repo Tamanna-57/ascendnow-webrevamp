@@ -213,7 +213,7 @@ html:not(.motion) .rail::before,html:not(.motion) .rail::after{display:none}
 .nudge:active{transform:scale(.94)}
 
 /* How we work: Ascend Now's own grid. Each step starts as a tile with its number and opens into a card. */
-.how{color:#fff;background:linear-gradient(300deg,#00b1e8 0%,#195f98 48%,#273269 100%)}
+.how{color:#fff;background:linear-gradient(300deg,#00b1e8 0%,#195f98 41%,#273269 100%)}
 .how .wrap{width:min(100% - 48px,1024px)}
 .how h2{margin-bottom:28px}
 .success .wrap>p{max-width:600px}
