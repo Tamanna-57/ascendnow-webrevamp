@@ -31,7 +31,7 @@ All scroll-linked movement runs in one `frame()` function in `js/main.js`, which
 
 ## Uppy, the guide and chat helper
 
-Uppy opens with a card of topics (exams, university, student profile, results). Tapping leads to one card per topic with its lessons, results, useful pages, questions and related topics. The cards are the `map` in `js/guide.js`; they need no key. Typing a broad question such as "SAT" opens the same card. Uppy opens from the corner button, from "Find a topic" in the top bar, and from any button marked `data-uppy`. A short hello appears once per visitor (remembered in the browser as `uppy-hello`).
+Uppy opens with a card of topics (exams, university, student profile, results). Tapping leads to one card per topic with its lessons, results, useful pages, questions and related topics. The cards are the `map` in `js/guide.js`; they need no key. Typing a broad question such as "SAT" opens the same card. Uppy opens from the corner button, from "Find a topic" in the top bar, and from any button marked `data-uppy`. Links open in the same tab, and the browser's Back button returns to the same card and chat (kept in `sessionStorage`, for that tab only). A short hello appears once per visitor (remembered in the browser as `uppy-hello`).
 
 For typed questions, Uppy works in two ways:
 
