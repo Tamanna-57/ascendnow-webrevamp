@@ -53,19 +53,6 @@
 
   const track = $('.track'), unis = $('.unis');
 
-  /* How We Work: one line hops from step to step. CSS draws it when the section arrives. */
-  const path = $('.path'), svg = $('svg', path), marksAt = $$('.step-h img', path);
-  $('.draw', svg).setAttribute('pathLength', 1);
-  function layoutPath() {
-    const o = path.getBoundingClientRect(), c = marksAt.map(m => { const r = m.getBoundingClientRect(); return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2 }; });
-    const list = c[0].x === c[1].x;
-    let d = `M${c[0].x} ${c[0].y}`;
-    for (let i = 1; i < c.length; i++) d += list ? `L${c[i].x} ${c[i].y}` : `C${c[i - 1].x + 44} ${c[i - 1].y - 62} ${c[i].x - 84} ${c[i].y - 50} ${c[i].x} ${c[i].y}`;
-    const e = c.at(-1);
-    if (!list) { d += `C${e.x + 36} ${e.y - 54} ${e.x + 80} ${e.y - 50} ${e.x + 122} ${e.y - 92}`; $('.tip', svg).setAttribute('transform', `translate(${e.x + 122} ${e.y - 92}) rotate(45)`); }
-    $('.base', svg).setAttribute('d', d); $('.draw', svg).setAttribute('d', d);
-  }
-
   const open = $('.opening'), hero = $('.hero'), heroText = $('.hero-t'), art = $('.art'), climbers = $$('.climb'), portal = $('.portal'), pImg = $('image', portal), pNavy = $('path', portal);
   const stats = $('.stats'), stairs = $$('.stairs li');
   let stepTops = [];
@@ -81,7 +68,6 @@
       grow = Math.max(s.width / 2 / (122 * k), s.height / 2 / (205 * k)) * 1.12;
     }
     stepTops = stairs.map(li => li.offsetTop);
-    layoutPath();
   }
 
   /* One frame loop for everything linked to scroll. Values ease towards the scroll
