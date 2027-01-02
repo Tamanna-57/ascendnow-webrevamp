@@ -14,6 +14,10 @@ python3 -m http.server 8000
 | `index.html` | Page content |
 | `css/style.css` | Design tokens, layout and transitions |
 | `js/main.js` | Scroll triggers, opening scene, university picker, menus, form check |
+| `js/chat.js`, `css/chat.css` | Uppy, the chat helper: mascot, window and behaviour |
+| `js/guide.js` | Uppy's prepared answers and suggested questions |
+| `api/chat.js`, `api/_search.js` | Finds matching website text and asks Gemini to answer from it. Runs on Vercel |
+| `api/_knowledge.json` | Text of about 280 ascendnow.org pages. Made by `tools/build-knowledge.py` |
 | `assets/` | Logos, photos, icons and Poppins, copied from the live site |
 
 **How motion works.** The page is complete without motion. Two classes on `<html>` switch it on:
@@ -25,7 +29,22 @@ python3 -m http.server 8000
 
 All scroll-linked movement runs in one `frame()` function in `js/main.js`, which stops when nothing is moving.
 
+## Uppy, the chat helper
+
+Uppy works in two ways:
+
+- **Without a key:** prepared answers from `js/guide.js`, or links to the best matching pages.
+- **With a Gemini key:** Gemini writes the answer, using only matching text from ascendnow.org. If Gemini fails, Uppy falls back to the first way.
+
+To switch Gemini on, open the project in Vercel, go to Settings, Environment Variables, add `GEMINI_API_KEY`, then redeploy. Never put the key in this repository or in the page. `GEMINI_MODEL` is optional and replaces the default, `gemini-3.8-flash`.
+
+When ascendnow.org changes, run `python3 tools/build-knowledge.py`, and check the facts in `js/guide.js` by hand. `python3 -m http.server` does not run `api/`, so locally Uppy gives prepared answers only.
+
 **Before launch**
+
+- Set a spending limit for the Gemini key, and a request limit for `/api/chat` in Vercel's firewall. The built-in limit of 15 questions a minute is only a speed bump.
+- Check Google's data terms for the chosen Gemini plan, and mention the chat in the privacy policy.
+- Have Ascend Now check the answers and figures in `js/guide.js`.
 
 - Remove the `.review` block (Replay and Motion on/off), its CSS and its script section.
 - Remove the `noindex` meta tag.
