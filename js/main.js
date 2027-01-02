@@ -86,16 +86,15 @@
     total = acc.at(-1);
   }
 
-  /* Words in the family quotes darken as they are read down the page. */
-  const quotes = $$('.quote blockquote').map(q => {
-    const words = q.textContent.split(/\s+/);
-    q.textContent = '';
-    return { q, words: words.map((w, i) => { const s = document.createElement('span'); s.textContent = w; q.append(s, i < words.length - 1 ? ' ' : ''); return s; }) };
-  });
-
   const open = $('.open'), hero = $('.hero'), heroText = $('.hero-t'), art = $('.art'), climbers = $$('.climb'), portal = $('.portal'), pImg = $('image', portal), pNavy = $('path', portal);
   const stats = $('.stats'), rolls = $$('.stats li').map(li => ({ num: $('b', li), cap: $('.n-cap', li), bars: $$('.gap i', li) }));
-  const svcs = $$('.svc'), svcBox = $('.services .three'), cases = $$('.case'), video = $('.video'), shine = $$('.shine>div'), shineBox = $('.shine');
+  /* The introduction is a copy of the service cards, so the frames always line up. */
+  const svcs = $$('.svc'), svcStage = $('.svc-stage'), front = document.createElement('div');
+  front.className = 'svc-front'; front.inert = true; front.setAttribute('aria-hidden', 'true');
+  front.append($('.wide', svcStage).cloneNode(true)); $$('ul', front).forEach(u => u.remove()); svcStage.append(front);
+  const fronts = $$('.svc', front);
+  const quotes = $('.quotes'), quotesIn = $('.quotes-stage'), caseBox = $('.cases'), cases = $$('.case'), why = $('.why'), whyIn = $('.why-stage'), video = $('.video'), growBox = $('.grow'), growIn = $('.grow .wide');
+  let from = null;
   const adv = $('.advisor'), advArrow = $('.adv-arrow'), form0 = $('#form'), top = $('.top'), bar = $('.progress'), pCard = $('.p-card'), pArrows = $('.p-arrows'), belt0 = $('.belt-v');
   let artBox = null, grow = 1;
   function layout() {
@@ -106,6 +105,11 @@
       artBox = { x: a.left - s.left + (a.width - w) / 2, y: a.top - s.top + (a.height - h) / 2, w, h, k };
       Object.assign(portal.style, { left: artBox.x + 'px', top: artBox.y + 'px', width: w + 'px', height: h + 'px' });
       grow = Math.max(s.width / 2 / (122 * k), s.height / 2 / (205 * k)) * 1.12;
+    }
+    fronts.forEach((f, i) => { f.style.height = svcs[i].offsetHeight + 'px'; });
+    if (pinned() && !phone.matches) {
+      const s = whyIn.getBoundingClientRect(), v = video.getBoundingClientRect();
+      from = [v.top - s.top, s.right - v.right, s.bottom - v.bottom, v.left - s.left];
     }
     layoutPath();
   }
@@ -127,8 +131,8 @@
     if (!moving()) return;
     const near = el => { const r = el.getBoundingClientRect(); return r.bottom > -200 && r.top < vh + 200 ? r : null; };
     /* Read every position first, then write. */
-    const R = { open: near(open), stats: near(stats), svc: near(svcBox), how: near(how), video: near(video), shine: near(shineBox), adv: near(adv), card: near(pCard) };
-    const Q = quotes.map(o => near(o.q)), K = cases.map(near), stageTop = R.open && hero.offsetHeight;
+    const R = { open: near(open), stats: near(stats), svc: near(svcStage.parentNode), how: near(how), quotes: near(quotes), cases: near(caseBox), why: near(why), grow: near(growBox), adv: near(adv), card: near(pCard) };
+    const stageTop = R.open && hero.offsetHeight;
     const max = root.scrollHeight - vh;
     put(bar, 'transform', `scaleX(${(y / max).toFixed(4)})`);
 
@@ -171,23 +175,12 @@
       });
     }
 
-    /* Service cards are dealt from one pile. On phones they swing in from alternate sides. */
-    if (phone.matches) svcs.forEach((c, i) => {
-      const r = near(c); if (!r) return;
-      const t = out(ease('svc' + i, span(vh - (r.top - 0), 0, vh * 0.45)));
-      put(c, 'transform', `translate3d(0,${(70 * (1 - t)).toFixed(1)}px,0) rotate(${((i % 2 ? 7 : -7) * (1 - t)).toFixed(2)}deg)`);
-    });
-    else if (R.svc) {
-      const t = soft(ease('svc', span(vh - R.svc.top, vh * 0.06, vh * 0.66))), w = svcs[0].offsetWidth + 30;
-      svcs.forEach((c, i) => {
-        put(c, 'z-index', i === 1 ? '2' : '1');
-        put(c, 'transform', `translate3d(${((1 - i) * w * (1 - t)).toFixed(1)}px,${((i === 1 ? 60 : 110) * (1 - t)).toFixed(1)}px,0) rotate(${((i - 1) * 11 * (1 - t)).toFixed(2)}deg)`);
-      });
-    }
+    /* The navy introduction lifts away from the finished cards. */
+    if (R.svc && pinned() && !phone.matches) put(front, 'clip-path', `inset(0 0 ${(100 * soft(ease('svc', span(-R.svc.top, vh * 0.3, vh * 1.1), 0.2))).toFixed(2)}% 0)`);
 
     if (R.how) {
       if (pinned()) {
-        const q = ease('how', span(-R.how.top, vh * 0.05, R.how.height - vh * 1.12) * 5, 0.13);
+        const q = ease('how', span(-R.how.top, vh * 0.05, R.how.height - vh * (phone.matches ? 1.12 : 2.32)) * 5, 0.13);
         const k = Math.min(4, Math.floor(q)), f = soft(span(q - k, 0.12, 0.88));
         const enter = span(vh - R.how.top, vh * 0.35, vh);
         const len = q === 0 ? acc[0] * enter : mix(acc[k], acc[k + 1], f);
@@ -208,21 +201,21 @@
       }
     }
 
-    quotes.forEach((o, i) => {
-      if (!Q[i]) return;
-      const t = ease('q' + i, span(vh * 0.94 - Q[i].top - (phone.matches ? 0 : i * vh * 0.05), 0, vh * 0.5)) * (o.words.length + 8);
-      o.words.forEach((w, n) => put(w, 'opacity', (0.16 + 0.84 * span(t, n, n + 8)).toFixed(2)));
-    });
+    if (R.quotes && pinned() && !phone.matches) put(quotesIn, 'clip-path', `inset(0 ${(50 * (1 - soft(ease('quotes', span(-R.quotes.top, 0, vh * 0.85), 0.2)))).toFixed(2)}%)`);
 
-    /* Each finished case study settles back as the next one covers it. */
-    if (pinned()) cases.forEach((c, i) => {
-      const next = K[i + 1]; if (!K[i] && !next) return;
-      const t = next ? span(vh * 0.95 - next.top, 0, vh * 0.75) : 0;
-      put(c, 'scale', (1 - 0.06 * t).toFixed(4));
-    });
+    if (R.cases && pinned()) {
+      const on = -R.cases.top < vh * -0.4 ? -1 : clamp(Math.floor(-R.cases.top / vh), 0, 2);
+      cases.forEach((c, i) => c.classList.toggle('on', i === on));
+    }
 
-    if (R.video) { const t = soft(ease('video', span(vh - R.video.top, 0, vh * 0.62))); put(video, 'transform', `perspective(1200px) translate3d(0,${(90 * (1 - t)).toFixed(1)}px,0) rotateX(${(24 * (1 - t)).toFixed(2)}deg) scale(${mix(0.72, 1, t).toFixed(3)})`); }
-    if (R.shine) shine.forEach((c, i) => { const t = out(ease('sh' + i, span(vh - R.shine.top, vh * (0.02 + i * 0.09), vh * (0.34 + i * 0.09)))); put(c, 'transform', `translate3d(0,${(130 * (1 - t)).toFixed(1)}px,0)`); put(c, 'opacity', t.toFixed(3)); });
+    /* The video frame grows until it is the page, then its text arrives. */
+    if (pinned() && phone.matches) { if (R.grow) put(growBox, 'clip-path', `inset(0 ${(5 * (1 - soft(ease('grow', span(vh - R.grow.top, vh * 0.1, vh * 0.7))))).toFixed(2)}% round ${R.grow.top < vh * 0.3 ? 0 : 10}px)`); }
+    else if (R.why && pinned() && from) {
+      const t = ease('grow', span(-R.why.top, vh * 0.3, vh * 1.15), 0.2), e = 1 - soft(t), say = span(t, 0.78, 1);
+      put(growBox, 'visibility', t > 0 ? 'visible' : 'hidden'); put(growBox, 'opacity', span(t, 0, 0.1).toFixed(3));
+      put(growBox, 'clip-path', `inset(${from.map(n => (n * e).toFixed(1) + 'px').join(' ')} round ${(10 * e).toFixed(1)}px)`);
+      put(growIn, 'opacity', say.toFixed(3));
+    }
     if (R.card) {
       const t = soft(ease('card', span(vh - R.card.top, 0, vh * 0.55)));
       put(pCard, 'transform', `translate3d(0,${(80 * (1 - t)).toFixed(1)}px,0) scale(${mix(0.86, 1, t).toFixed(3)})`);
@@ -239,8 +232,13 @@
   }
   addEventListener('scroll', wake, { passive: true });
   hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; wake(); } });
-  /* The last step holds a link, so keyboard focus must bring it into view. */
-  $('.cta .btn').addEventListener('focus', e => { if (pinned() && e.target.matches(':focus-visible')) scrollTo({ top: how.offsetTop + how.offsetHeight - innerHeight * 1.05, behavior: 'instant' }); });
+  /* Links inside pinned scenes: keyboard focus moves the page to where each one shows. */
+const reveal = (el, to) => el.addEventListener('focus', () => { if (pinned() && el.matches(':focus-visible')) scrollTo({ top: to(), behavior: 'instant' }); });
+  const topOf = el => el.getBoundingClientRect().top + scrollY;
+  reveal($('.cta .btn'), () => topOf(how) + how.offsetHeight - innerHeight * (phone.matches ? 1.05 : 2.2));
+  cases.forEach((c, i) => reveal($('.btn', c), () => topOf(caseBox) + innerHeight * (i + 0.3)));
+  $$('.svc a').forEach(a => reveal(a, () => phone.matches ? topOf(a) - innerHeight / 2 : topOf(svcStage.parentNode) + innerHeight * 1.2));
+  reveal(video, () => phone.matches ? topOf(video) - innerHeight / 3 : topOf(why) + innerHeight * 0.1);
 
   /* University picker: plays by itself until someone takes over. */
   const cards = $$('.uni'), chips = $$('.chip'), say = $('#uni-say'), auto = $('.auto');
@@ -363,6 +361,7 @@
     const secs = $$('main section, footer'), now = secs.filter(s => s.getBoundingClientRect().top < innerHeight / 2).pop();
     show(!moving());
     if (now && now !== hero) now.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (now === quotes && pinned() && !phone.matches) scrollBy({ top: innerHeight, behavior: 'instant' });
   });
   $('#replay').addEventListener('click', () => {
     scrollTo({ top: 0, behavior: 'instant' });
