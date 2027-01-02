@@ -23,7 +23,7 @@ python3 -m http.server 8000
 **How motion works.** The page is complete without motion. Two classes on `<html>` switch it on:
 
 - `motion`: short entrances that play once when a section arrives. Not added when a visitor asks for reduced motion.
-- `pinned`: the opening scene only, where the arrow grows and the number steps rise. Only added with `motion`, in windows at least 600px tall.
+- `pinned`: the opening scene only, where the arrow grows and the number steps rise. Only added with `motion`, in windows at least 600px tall (500px on phones, where the photos must also have room). On phones and upright tablets the first screen holds the text and all the photos, the middle arrow opens over a short scroll, and each number slides in as it arrives.
 
 **Rule for every section.** All of its content is on the page at once. Motion may introduce content, but a visitor never has to scroll, wait or click to uncover it. The university picker is the one exception. On computers each section is at least one screen tall, so neighbours stay apart.
 

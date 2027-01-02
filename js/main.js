@@ -4,6 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const moving = () => root.classList.contains('motion');
+  const phone = matchMedia('(max-width:860px)');
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
   /* Numbers count up once, and always land on the exact text in the HTML. */
@@ -28,7 +29,7 @@
     io.unobserve(e.target);
     e.target.classList.add('in');
     if (moving()) $$('[data-count]', e.target).forEach(count);
-  }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+  }), { threshold: phone.matches ? 0.07 : 0.2, rootMargin: '0px 0px -8% 0px' });
   const arm = () => blocks.forEach(b => {
     b.classList.remove('in');
     if (!b.classList.contains('unis')) io.observe(b); /* it has its own observer, on the cards */
@@ -48,7 +49,6 @@
   const span = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
   const soft = t => t * t * (3 - 2 * t);
   const out = t => 1 - Math.pow(1 - t, 3);
-  const phone = matchMedia('(max-width:860px)');
   const pinned = () => root.classList.contains('pinned');
 
   const track = $('.track'), unis = $('.unis');
@@ -59,13 +59,13 @@
   const adv = $('.advisor'), advArrow = $('.adv-arrow'), top = $('.top'), bar = $('.progress');
   let artBox = null, grow = 1;
   function layout() {
-    if (pinned() && !phone.matches) {
-      const s = $('.stage').getBoundingClientRect(), a = art.getBoundingClientRect();
+    if (pinned()) {
+      const s = (phone.matches ? hero : $('.stage')).getBoundingClientRect(), a = art.getBoundingClientRect();
       /* The drawing keeps its ratio inside the element, so measure the drawn area. */
       const k = Math.min(a.width / 710, a.height / 600), w = 710 * k, h = 600 * k;
       artBox = { x: a.left - s.left + (a.width - w) / 2, y: a.top - s.top + (a.height - h) / 2, w, h, k };
       Object.assign(portal.style, { left: artBox.x + 'px', top: artBox.y + 'px', width: w + 'px', height: h + 'px' });
-      grow = Math.max(s.width / 2 / (122 * k), s.height / 2 / (205 * k)) * 1.12;
+      grow = Math.max(s.width / 2 / (122 * k), s.height / 2 / (205 * k)) * (phone.matches ? 1.4 : 1.12); /* extra on phones, where the address bar hides */
     }
     stepTops = stairs.map(li => li.offsetTop);
   }
@@ -88,26 +88,31 @@
     const near = el => { const r = el.getBoundingClientRect(); return r.bottom > -200 && r.top < vh + 200 ? r : null; };
     /* Read every position first, then write. */
     const R = { open: near(open), stats: near(stats), adv: near(adv) };
-    const stageTop = R.open && hero.offsetHeight;
     const max = root.scrollHeight - vh;
     put(bar, 'transform', `scaleX(${(y / max).toFixed(4)})`);
 
     if (R.open && pinned()) {
       const wide = !phone.matches;
-      const at = wide ? -R.open.top : -(R.open.top + stageTop);
-      const z = wide ? ease('zoom', span(at, vh * 0.03, vh * 0.72), 0.2) : 1;
-      if (wide && artBox) {
+      const at = -R.open.top, hh = wide ? vh : hero.offsetHeight;
+      const z = ease('zoom', wide ? span(at, vh * 0.03, vh * 0.72) : span(at, hh * 0.02, hh * 0.5), 0.2);
+      if (artBox) {
         const e = soft(z), s = Math.pow(grow, e), cx = artBox.x + artBox.w * 0.5254, cy = artBox.y + artBox.h * 0.5667;
-        put(heroText, 'transform', `translate3d(${-170 * e}px,0,0)`); put(heroText, 'opacity', (1 - span(z, 0.08, 0.42)).toFixed(3));
+        put(heroText, 'transform', `translate3d(${(wide ? -170 : -60) * e}px,0,0)`); put(heroText, 'opacity', (1 - span(z, 0.08, 0.42)).toFixed(3));
         put(portal, 'visibility', z > 0.005 && z < 1 ? 'visible' : 'hidden');
-        put(portal, 'transform', `translate3d(${(vw / 2 - cx) * out(z)}px,${(vh / 2 - cy) * out(z)}px,0) scale(${s})`);
+        put(portal, 'transform', `translate3d(${(vw / 2 - cx) * out(z)}px,${(hh / 2 - cy) * out(z)}px,0) scale(${s})`);
         put(pNavy, 'opacity', span(z, 0.12, 0.5).toFixed(3)); put(pImg, 'visibility', z > 0.5 ? 'hidden' : 'visible');
-        put(stats, 'visibility', z > 0.76 ? 'visible' : 'hidden');
-        put(stats, 'background', z === 1 ? 'var(--ice)' : 'transparent');
+        put(hero, 'pointer-events', z > 0.4 ? 'none' : 'auto');
+        if (wide) {
+          put(stats, 'visibility', z > 0.76 ? 'visible' : 'hidden');
+          put(stats, 'background', z === 1 ? 'var(--ice)' : 'transparent');
+        } else {
+          put(open, 'background', z === 1 ? 'var(--ice)' : 'transparent');
+          put(art, 'opacity', (1 - span(z, 0.45, 0.7)).toFixed(3));
+        }
         const px = ease('mx', mx, 0.08), py = ease('my', my, 0.08);
         climbers.forEach((g, i) => {
           const dir = i === 0 ? -1 : i === 2 ? 1 : 0;
-          put(g, 'transform', `translate(${(px * g.dataset.depth + dir * 260 * e).toFixed(2)}px,${(py * g.dataset.depth * 0.6 + (i === 1 ? 0 : 320 * e)).toFixed(2)}px)`);
+          put(g, 'transform', `translate(${(px * g.dataset.depth + dir * (wide ? 260 : 420) * e).toFixed(2)}px,${(py * g.dataset.depth * 0.6 + (i === 1 ? 0 : 320 * e)).toFixed(2)}px)`);
           put(g, 'opacity', i === 1 && z > 0.005 ? '0' : (1 - span(z, 0.15, 0.55)).toFixed(3));
         });
       }
@@ -217,8 +222,10 @@
   const toggle = $('#motion');
   function fit() {
     /* Pinned scenes need room; very short windows get the normal page. */
-    root.classList.toggle('pinned', moving() && innerHeight >= 600);
-    layout(); fan(); wake();
+    root.classList.toggle('pinned', moving() && innerHeight >= (phone.matches ? 500 : 600));
+    layout();
+    /* On a very small phone the photos would be tiny beside the text, so it scrolls normally. */
+    if (pinned() && phone.matches && artBox.h < 120) root.classList.remove('pinned'); fan(); wake();
   }
   function show(on) {
     root.classList.toggle('motion', on);

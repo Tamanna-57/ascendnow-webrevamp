@@ -45,8 +45,8 @@
   .up-head button:hover{background:rgb(255 255 255/.26)}
 }
 @media(max-width:620px){
-  .up-open{right:16px;bottom:78px;min-height:54px;font-size:16px;padding:6px 20px 6px 66px}
-  .up-open .up-pal{width:54px;height:63px}
+  .up-open{right:12px;bottom:12px;flex-direction:column;justify-content:flex-end;gap:0;width:74px;min-height:72px;padding:0 0 7px;border-radius:22px;font-size:12.5px;line-height:1.2}
+  .up-open .up-pal{left:11px;top:-9px;bottom:auto;width:52px;height:60px}
   .up-box{inset:0;width:auto;height:auto;border-radius:0;box-shadow:none}
   .up-head{height:80px}
   .up-on body{overflow:hidden}
