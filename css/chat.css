@@ -1,0 +1,76 @@
+/* Uppy, the chat helper. Everything starts with .up- so it cannot touch the page.
+   Colours and type come from css/style.css. Movement only runs under html.motion. */
+.up-open{position:fixed;right:24px;bottom:20px;z-index:55;display:flex;align-items:center;gap:4px;min-height:60px;padding:6px 24px 6px 80px;border:0;border-radius:100px;background:var(--navy);color:#fff;font-weight:600;font-size:17px;box-shadow:0 0 0 3px #fff,0 10px 30px -6px rgb(20 30 80/.55);transition:transform .2s var(--quick)}
+.up-open .up-pal{position:absolute;left:8px;bottom:5px;width:68px;height:79px}
+.up-open:active{transform:scale(.97)}
+.up-on .up-open{visibility:hidden;opacity:0}
+.up-pal{display:block;overflow:visible}
+
+.up-box{position:fixed;right:24px;bottom:20px;z-index:70;display:flex;flex-direction:column;width:420px;height:min(740px,100vh - 40px);height:min(740px,100dvh - 40px);border-radius:24px;background:#fff;box-shadow:0 0 0 1px rgb(36 50 107/.12),0 24px 70px -12px rgb(20 30 80/.5);overflow:hidden;visibility:hidden;opacity:0}
+.up-on .up-box{visibility:visible;opacity:1}
+.up-head{position:relative;flex:none;display:flex;align-items:flex-end;gap:12px;height:88px;padding:0 12px 0 18px;background:var(--navy);color:#fff;--ring:var(--lime)}
+.up-head .up-pal{width:66px;height:76px;margin-bottom:4px;flex:none}
+.up-head div{flex:1;align-self:center;min-width:0}
+.up-head h2{font-size:22px;outline:0}
+.up-head p{font-size:14px;line-height:1.35}
+.up-head button{align-self:center;min-height:44px;border:0;border-radius:100px;background:rgb(255 255 255/.14);color:#fff;font-size:14px;font-weight:600;padding:0 14px}
+.up-head .up-shut{width:44px;padding:0;display:grid;place-items:center}
+.up-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 18px 8px;display:flex;flex-direction:column;gap:14px;font-size:16px;line-height:1.5}
+.up-log:focus-visible{outline-offset:-4px}
+.up-say{align-self:flex-start;max-width:94%;padding:14px 16px;border-radius:18px 18px 18px 5px;background:var(--ice);overflow-wrap:anywhere}
+.up-say p+p,.up-say p+ul,.up-say ul+p{margin-top:10px}
+.up-say li{position:relative;padding-left:18px}
+.up-say li+li{margin-top:4px}
+.up-say li::before{content:"";position:absolute;left:2px;top:.58em;width:8px;height:8px;border-radius:50%;background:var(--sky)}
+.up-you{align-self:flex-end;max-width:84%;padding:11px 16px;border-radius:18px 18px 5px 18px;background:var(--navy);color:#fff;overflow-wrap:anywhere;white-space:pre-wrap}
+.up-see{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:12px;padding-top:10px;border-top:1px solid rgb(36 50 107/.18);font-size:15px}
+.up-see b{flex-basis:100%;font-weight:600;font-size:14px}
+.up-see a{display:flex;align-items:center;gap:6px;min-height:34px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.up-see svg{flex:none}
+.up-asks{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.up-asks button{min-height:44px;padding:8px 18px;border:2px solid var(--sky);border-radius:22px;background:#fff;font-weight:600;font-size:15px;line-height:1.3;text-align:left;transition:background-color .15s,transform .16s var(--quick)}
+.up-asks button:active,.up-form button:active{transform:scale(.97)}
+.up-asks .up-adv{border-color:var(--lime);background:var(--lime)}
+.up-wait{display:flex;align-items:center;gap:10px}
+.up-wait .up-pal{width:38px;height:44px;flex:none}
+.up-box .up-form{display:block;flex:none;width:auto;max-width:none;margin:0;padding:10px 14px 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:#fff;box-shadow:none}
+.up-form div{display:flex;align-items:flex-end;gap:8px}
+.up-box .up-form textarea{flex:1;width:auto;min-width:0;height:50px;min-height:0;max-height:120px;margin:0;padding:11px 16px;border:2px solid #7c86ad;border-radius:25px;background:#fff;font-size:16px;line-height:1.5;resize:none}
+.up-form textarea::placeholder{color:#5b658f;opacity:1}
+.up-form button{flex:none;width:50px;height:50px;border:0;border-radius:50%;background:var(--lime);display:grid;place-items:center;transition:transform .16s var(--quick)}
+.up-form p{margin-top:8px;font-size:13px;line-height:1.35;color:#4a5582;text-align:center}
+@media(hover:hover) and (pointer:fine){
+  .up-open:hover{transform:translateY(-2px)}
+  .up-asks button:hover{background:var(--ice)}.up-asks .up-adv:hover{background:#d5eb7d}
+  .up-head button:hover{background:rgb(255 255 255/.26)}
+}
+@media(max-width:620px){
+  .up-open{right:16px;bottom:78px;min-height:54px;font-size:16px;padding:6px 20px 6px 66px}
+  .up-open .up-pal{width:54px;height:63px}
+  .up-box{inset:0;width:auto;height:auto;border-radius:0;box-shadow:none}
+  .up-head{height:80px}
+  .up-on body{overflow:hidden}
+}
+@media(max-height:520px){.up-form p{display:none}.up-head{height:60px}.up-head .up-pal{width:44px;height:50px}}
+
+html:not(.motion) :is(.up-open,.up-asks button,.up-form button){transition:none}
+
+/* Movement: the window opens from the button, and Uppy waves, blinks, thinks and hops. */
+.motion .up-box{clip-path:inset(85% 0 0 45% round 30px);transform:translateY(12px);transition:clip-path .22s var(--quick),transform .22s var(--quick),opacity .16s .04s,visibility 0s .22s}
+.motion.up-on .up-box{clip-path:inset(-90px round 110px);transform:none;transition:clip-path .42s var(--out),transform .42s var(--out),opacity .12s,visibility 0s}
+@media(max-width:620px){.motion.up-on .up-box{clip-path:inset(0 round 0)}}
+.motion .up-new{animation:up-in .32s var(--out) backwards}
+@keyframes up-in{from{opacity:0;transform:translateY(10px)}}
+.up-pal g{transform-box:fill-box}
+.up-eyes{transform-origin:50% 50%}
+.up-arm-r{transform-origin:0 0}.up-arm-l{transform-origin:100% 0}
+.motion .up-eyes{animation:up-blink 5s infinite}
+@keyframes up-blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
+.motion .up-wave .up-arm-r{animation:up-wave 1.5s .7s var(--quick) 1 both}
+.motion .up-open:hover .up-arm-r{animation:up-wave 1.5s var(--quick)}
+@keyframes up-wave{0%,100%{transform:none}20%,60%{transform:rotate(-58deg)}40%,80%{transform:rotate(-22deg)}}
+.up-think .up-look{transform:translate(2px,-3.5px)}
+.motion .up-think .up-all{animation:up-bob .7s ease-in-out infinite alternate}
+@keyframes up-bob{to{transform:translateY(-6px)}}
+.motion .up-hop .up-all{animation:up-hop .6s var(--quick)}
+@keyframes up-hop{35%{transform:translateY(-10px)}65%{transform:none}80%{transform:translateY(-3px)}}
