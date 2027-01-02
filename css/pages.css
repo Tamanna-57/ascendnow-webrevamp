@@ -1,6 +1,5 @@
 /* Light motion and hover for every page in site/. The pages keep their own design; this file
    only adds to it. Nothing is hidden unless html.motion is set, and nothing waits for a click. */
-@view-transition{navigation:auto}
 ::view-transition-group(root){animation-duration:.22s}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 

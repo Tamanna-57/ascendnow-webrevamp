@@ -188,6 +188,7 @@ HEAD='''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<style>@view-transition{{navigation:auto}}</style>
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="icon" href="/assets/icons/ascend.svg">
