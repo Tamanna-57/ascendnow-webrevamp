@@ -87,7 +87,8 @@
   }
 
   const open = $('.open'), hero = $('.hero'), heroText = $('.hero-t'), art = $('.art'), climbers = $$('.climb'), portal = $('.portal'), pImg = $('image', portal), pNavy = $('path', portal);
-  const stats = $('.stats'), rolls = $$('.stats li').map(li => ({ num: $('b', li), cap: $('.n-cap', li), bars: $$('.gap i', li) }));
+  const stats = $('.stats'), wins = $('.wins'), panes = $$('.wins>li').map(li => ({ li, win: $('.win', li), img: $('.win img', li), tint: $('.win i', li), tag: $('.win span', li), say: $('.say', li) }));
+  let paneMax = 0, paneShut = 0, winMax = 0;
   /* The introduction is a copy of the service cards, so the frames always line up. */
   const svcs = $$('.svc'), svcStage = $('.svc-stage'), front = document.createElement('div');
   front.className = 'svc-front'; front.inert = true; front.setAttribute('aria-hidden', 'true');
@@ -110,6 +111,10 @@
     if (pinned() && !phone.matches) {
       const s = whyIn.getBoundingClientRect(), v = video.getBoundingClientRect();
       from = [v.top - s.top, s.right - v.right, s.bottom - v.bottom, v.left - s.left];
+    }
+    if (pinned()) {
+      const size = phone.matches ? 'offsetHeight' : 'offsetWidth';
+      paneMax = panes[0].li[size]; paneShut = (wins[size] - paneMax) / 4; winMax = panes[0].win[size];
     }
     layoutPath();
   }
@@ -139,8 +144,8 @@
     if (R.open && pinned()) {
       const wide = !phone.matches;
       const at = wide ? -R.open.top : -(R.open.top + stageTop);
-      const z = wide ? ease('zoom', span(at, vh * 0.04, vh * 1.02), 0.2) : 1;
-      const raw = ease('roll', wide ? span(at, vh * 1.18, vh * 3.1) * 4 : span(at, vh * 0.1, vh * 2.1) * 4, 0.14);
+      const z = wide ? ease('zoom', span(at, vh * 0.04, vh * 0.95), 0.2) : 1;
+      const raw = ease('roll', wide ? span(at, vh * 1.5, vh * 3.5) * 4 : span(at, vh * 0.1, vh * 2.1) * 4, 0.14);
       const rk = Math.min(3, Math.floor(raw)), pos = rk + soft(span(raw - rk, 0.22, 0.78));
       if (wide && artBox) {
         const e = soft(z), s = Math.pow(grow, e), cx = artBox.x + artBox.w * 0.5254, cy = artBox.y + artBox.h * 0.5667;
@@ -157,21 +162,18 @@
           put(g, 'opacity', i === 1 && z > 0.005 ? '0' : (1 - span(z, 0.15, 0.55)).toFixed(3));
         });
       }
-      const near0 = wide ? 1 : ease('door', span(vh - R.stats?.top, vh * 0.05, vh * 0.92), 0.3);
-      if (!wide) {
-        /* On phones the numbers arrive inside a rising arrow that widens into the page. */
-        const t = soft(near0), body = mix(17, 50, t), head = mix(34, 62, t), neck = mix(24, 0, t);
-        put(stats, 'clip-path', near0 === 1 ? 'none' : `polygon(50% 0,${50 + head}% ${neck}%,${50 + body}% ${neck}%,${50 + body}% 100%,${50 - body}% 100%,${50 - body}% ${neck}%,${50 - head}% ${neck}%)`);
-      }
-      const show = wide ? span(z, 0.78, 0.95) : span(near0, 0.7, 1), gap = wide ? Math.min(vw * 0.15, vh * 0.3) : vw * 0.27;
-      rolls.forEach((o, i) => {
-        const d = i - pos, n = Math.abs(d), f = soft(clamp(1 - n, 0, 1));
-        put(o.num, 'transform', `translate3d(0,calc(-50% + ${(d * gap + (1 - show) * 90).toFixed(1)}px),0) scale(${(0.72 + 0.28 * f).toFixed(3)})`);
-        put(o.num, 'transform-origin', wide ? '100% 50%' : '0 50%');
-        put(o.num, 'opacity', (show * (wide ? 0.13 + 0.87 * f - Math.max(0, n - 1) * 0.05 : f)).toFixed(3));
-        const c = clamp(1 - n * 2.4, 0, 1);
-        put(o.cap, 'opacity', (show * c).toFixed(3)); put(o.cap, 'transform', `translate3d(0,calc(${wide ? '-50%' : '0px'} + ${(d * 90).toFixed(1)}px),0)`);
-        o.bars.forEach((b, k) => put(b, 'transform', `scaleX(calc(var(${k ? '--g' : '--o'})*${out(span(f, k ? 0.1 : 0.45, k ? 0.6 : 1)).toFixed(3)}))`));
+      /* The row opens from the middle, then one window opens as the one before it closes. */
+      const door = ease('door', wide ? span(at, vh * 0.9, vh * 1.4) : span(vh - R.stats?.top, vh * 0.15, vh * 0.95), 0.2);
+      put(wins, 'clip-path', `inset(0 ${(50 * (1 - soft(door))).toFixed(2)}%)`);
+      const axis = wide ? v => `translate3d(${v.toFixed(1)}px,0,0)` : v => `translate3d(0,${v.toFixed(1)}px,0)`;
+      let edge = 0;
+      panes.forEach((o, i) => {
+        const f = clamp(1 - Math.abs(i - pos), 0, 1);
+        put(o.li, 'transform', axis(edge)); edge += paneShut + (paneMax - paneShut) * f;
+        /* A closed window shows the middle of its photo. */
+        const shift = axis(-(winMax - paneShut) / 2 * (1 - f)); put(o.img, 'transform', shift); put(o.tint, 'transform', shift);
+        put(o.tint, 'opacity', (0.62 * (1 - f)).toFixed(3)); put(o.tag, 'opacity', (1 - span(f, 0, 0.35)).toFixed(3));
+        put(o.say, 'opacity', span(f, 0.55, 0.95).toFixed(3));
       });
     }
 
@@ -230,10 +232,16 @@
     lastY = y;
     if (busy) wake();
   }
+  /* A closed window can also be clicked open. */
+  panes.forEach((o, i) => o.win.addEventListener('click', () => {
+    if (!pinned()) return;
+    const vh = innerHeight, start = open.getBoundingClientRect().top + scrollY, f = i / 4;
+    scrollTo({ top: phone.matches ? start + hero.offsetHeight + vh * mix(0.1, 2.1, f) : start + vh * mix(1.5, 3.5, f), behavior: 'smooth' });
+  }));
   addEventListener('scroll', wake, { passive: true });
   hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; wake(); } });
   /* Links inside pinned scenes: keyboard focus moves the page to where each one shows. */
-const reveal = (el, to) => el.addEventListener('focus', () => { if (pinned() && el.matches(':focus-visible')) scrollTo({ top: to(), behavior: 'instant' }); });
+  const reveal = (el, to) => el.addEventListener('focus', () => { if (pinned() && el.matches(':focus-visible')) scrollTo({ top: to(), behavior: 'instant' }); });
   const topOf = el => el.getBoundingClientRect().top + scrollY;
   reveal($('.cta .btn'), () => topOf(how) + how.offsetHeight - innerHeight * (phone.matches ? 1.05 : 2.2));
   cases.forEach((c, i) => reveal($('.btn', c), () => topOf(caseBox) + innerHeight * (i + 0.3)));
