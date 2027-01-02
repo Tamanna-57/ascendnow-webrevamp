@@ -31,7 +31,7 @@
   }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
   const arm = () => blocks.forEach(b => {
     b.classList.remove('in');
-    io.observe(b);
+    if (!b.classList.contains('unis')) io.observe(b); /* it has its own observer, on the cards */
     $$('[data-count]', b).forEach(el => { el.textContent = '0' + el.dataset.suffix; });
   });
   const marks = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { rootMargin: '0px 0px -22% 0px' });
@@ -50,6 +50,8 @@
   const out = t => 1 - Math.pow(1 - t, 3);
   const phone = matchMedia('(max-width:860px)');
   const pinned = () => root.classList.contains('pinned');
+
+  const track = $('.track'), unis = $('.unis');
 
   /* How We Work: one line hops from step to step. CSS draws it when the section arrives. */
   const path = $('.path'), svg = $('svg', path), marksAt = $$('.step-h img', path);
@@ -139,6 +141,60 @@
   }
   addEventListener('scroll', wake, { passive: true });
   hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; wake(); } });
+  /* University picker: plays by itself until someone takes over. */
+  const cards = $$('.uni'), chips = $$('.chip'), say = $('#uni-say'), auto = $('.auto');
+  const glide = () => (moving() ? 'smooth' : 'auto');
+  let chosen = -1, userPaused = false;
+  function choose(i, byUser) {
+    const card = cards[i], chip = chips[i], strip = chip.closest('ul');
+    chosen = i;
+    chips.forEach(c => c.setAttribute('aria-pressed', c === chip));
+    cards.forEach(c => c.classList.toggle('pick', c === card));
+    track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2, behavior: glide() });
+    strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: glide() });
+    if (byUser) {
+      const [n, o] = $$('.up b', card).map(b => b.textContent);
+      say.textContent = `${$('h3', card).textContent}: acceptance rate ${n} nationally, ${o} for Ascend Now students.`;
+      setAuto(false);
+    }
+    if (moving()) { card.classList.add('reset'); void card.offsetWidth; card.classList.remove('reset'); }
+  }
+  function setAuto(on) {
+    userPaused = !on;
+    unis.classList.toggle('playing', on);
+    auto.textContent = on ? 'Pause' : 'Play';
+    auto.setAttribute('aria-label', on ? 'Pause the university slideshow' : 'Play the university slideshow');
+  }
+  auto.removeAttribute('aria-pressed');
+  auto.addEventListener('click', () => setAuto(userPaused));
+  chips.forEach((c, i) => {
+    c.addEventListener('click', () => choose(i, true));
+    c.addEventListener('animationend', () => { if (!userPaused) choose((i + 1) % cards.length); });
+  });
+  $('.prev').addEventListener('click', () => choose(Math.max(0, chosen - 1), true));
+  $('.next').addEventListener('click', () => choose(Math.min(cards.length - 1, chosen + 1), true));
+  const rail = $('.rail');
+  const hold = on => () => unis.classList.toggle('hold', on);
+  rail.addEventListener('pointerenter', hold(true)); rail.addEventListener('pointerleave', hold(false));
+  track.addEventListener('pointerdown', () => { if (!userPaused) setAuto(false); });
+  track.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) setAuto(false); }, { passive: true });
+  let seen = false;
+  new IntersectionObserver(([e]) => {
+    unis.classList.toggle('in', e.isIntersecting || !moving());
+    if (e.isIntersecting && !seen) { seen = true; choose(Math.max(2, chosen)); }
+  }, { threshold: 0.35 }).observe(track);
+  /* The centre card comes forward and its neighbours turn away. */
+  function fan() {
+    if (!moving()) return;
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    cards.forEach(c => {
+      const d = clamp((c.offsetLeft + c.offsetWidth / 2 - mid) / 320, -2.5, 2.5), n = Math.min(1, Math.abs(d));
+      put(c, 'transform', `rotateY(${(clamp(d, -1, 1) * -24).toFixed(2)}deg) scale(${(1.08 - 0.2 * n).toFixed(3)})`);
+      put(c, 'z-index', String(10 - Math.round(Math.abs(d) * 3)));
+    });
+  }
+  track.addEventListener('scroll', fan, { passive: true });
+
   /* Menus. */
   const menus = $$('.menu'), nav = $('#nav'), burger = $('.burger'), wide = matchMedia('(min-width:1081px) and (hover:hover)');
   const set = (m, on) => { m.classList.toggle('open', on); $('button', m).setAttribute('aria-expanded', on); };
@@ -176,19 +232,21 @@
   function fit() {
     /* Pinned scenes need room; very short windows get the normal page. */
     root.classList.toggle('pinned', moving() && innerHeight >= 600);
-    layout(); wake();
+    layout(); fan(); wake();
   }
   function show(on) {
     root.classList.toggle('motion', on);
     toggle.setAttribute('aria-pressed', on);
     toggle.textContent = on ? 'Motion on' : 'Motion off';
     wipe();
-    if (on) arm();
+    if (on) { arm(); setAuto(!userPaused); }
     else {
-      io.disconnect();
+      io.disconnect(); unis.classList.add('in');
+      cards.forEach(c => c.classList.remove('pick')); chips.forEach(c => c.setAttribute('aria-pressed', false)); seen = false;
       counters.forEach((c, el) => { cancelAnimationFrame(c.raf); el.textContent = c.text; });
     }
     fit();
+    if (!on) requestAnimationFrame(() => track.scrollTo({ left: 0, behavior: 'instant' }));
   }
   toggle.addEventListener('click', () => {
     /* Scenes change the page height, so keep the section being viewed in place. */
